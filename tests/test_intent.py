@@ -74,10 +74,10 @@ class IntentTests(unittest.TestCase):
 
     def test_flags_unconsumed_universe_and_other_constraints(self):
         cases = [
-            ("营收同比大于5%且只看银行股", [("revenueGrowth", "gt", 5)], "银行股"),
-            ("估值合理且只看银行股", [], "银行股"),
-            ("只看银行股且市盈率低于20倍", [("peTtm", "lt", 20)], "银行股"),
-            ("用市盈率低于20倍的银行股", [("peTtm", "lt", 20)], "银行股"),
+            ("营收同比大于5%且只看半导体", [("revenueGrowth", "gt", 5)], "半导体"),
+            ("估值合理且排除银行股", [], "排除银行股"),
+            ("只看券商股且市盈率低于20倍", [("peTtm", "lt", 20)], "券商股"),
+            ("用市盈率低于20倍的科技股", [("peTtm", "lt", 20)], "科技股"),
             ("营收同比高于5%且有政府补贴的股票", [("revenueGrowth", "gt", 5)], "政府补贴"),
         ]
         for text, expected, omitted in cases:
@@ -85,6 +85,47 @@ class IntentTests(unittest.TestCase):
                 result = parse_intent(text)
                 self.assertEqual(criteria(result), expected)
                 self.assertTrue(any(omitted in warning for warning in result["unsupported"]))
+
+    def test_supported_industries_preserve_other_explicit_and_fuzzy_conditions(self):
+        bank = ("industry", "eq", "银行")
+        cases = [
+            ("营收同比大于 5% 且只看银行股", [("revenueGrowth", "gt", 5), bank]),
+            ("只看银行股且市盈率低于20倍", [bank, ("peTtm", "lt", 20)]),
+            ("用市盈率低于20倍的银行股", [("peTtm", "lt", 20), bank]),
+            ("行业 = 银行", [bank]),
+            ("限定银行行业", [bank]),
+            ("仅限银行", [bank]),
+            ("估值合理且只看银行股", [bank]),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                result = parse_intent(text)
+                self.assertEqual(criteria(result), expected)
+                self.assertFalse(result["unsupported"])
+        self.assertEqual([c["id"] for c in result["clarifications"]], ["valuation"])
+
+    def test_industry_negation_and_subclasses_do_not_become_positive_matches(self):
+        for text in ("我不想要银行股", "不只看银行股", "不限于银行股", "银行股不是我想要的", "中小银行股"):
+            with self.subTest(text=text):
+                result = parse_intent(text)
+                self.assertFalse(result["conditions"])
+                self.assertTrue(result["unsupported"])
+
+    def test_industry_validation_conflicts_and_or(self):
+        result = parse_intent("银行股或保险股")
+        self.assertFalse(result["conditions"])
+        self.assertEqual(result["clarifications"][0]["id"], "disjunction")
+        checked = validate_conditions(parse_intent("银行股且保险股")["conditions"])
+        self.assertFalse(checked["valid"])
+        self.assertIn("行业不能同时", checked["conflicts"][0]["message"])
+        self.assertTrue(validate_conditions(parse_intent("银行股且只看银行")["conditions"])["valid"])
+        for comparison, value, code in (("gt", "银行", "conditionSchema"),
+                                        ("eq", "券商", "conditionThreshold"),
+                                        ("eq", 0, "conditionThreshold")):
+            with self.subTest(comparison=comparison, value=value):
+                checked = validate_conditions([{"metric": "industry", "operator": comparison, "threshold": value}])
+                self.assertFalse(checked["valid"])
+                self.assertEqual(checked["errors"][0]["code"], code)
 
     def test_preserves_financial_period_constraint(self):
         for text in ("至少连续两季营收同比大于5%", "近三年每个季度营收同比大于5%", "营收同比大于5%且ROE过去三个季度超过10%"):

@@ -1,4 +1,5 @@
 const runtimeBase = 'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/'
+const release = new URL(import.meta.url).search
 const pythonModules = ['__init__.py', 'intent.py', 'intent_model.py', 'engine.py', 'workbench.py']
 const snapshotUrl = new URL('../data/snapshot.json', import.meta.url)
 let initialization
@@ -13,7 +14,7 @@ async function startPython() {
   // Download app files and the runtime at the same time.
   const [python, modules, snapshot] = await Promise.all([
     import(`${runtimeBase}pyodide.mjs`).then(({ loadPyodide }) => loadPyodide({ indexURL: runtimeBase })),
-    Promise.all(pythonModules.map(name => fetchText(new URL(`../stocklens/${name}`, import.meta.url), 'Python 模块'))),
+    Promise.all(pythonModules.map(name => fetchText(new URL(`../stocklens/${name}${release}`, import.meta.url), 'Python 模块'))),
     fetchText(snapshotUrl, '历史快照')
   ])
   python.FS.mkdir('/home/pyodide/stocklens')

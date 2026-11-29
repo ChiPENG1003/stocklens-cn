@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from stocklens.engine import diff_screens, inspect_snapshot, run_screen, snapshot_key
+from stocklens.engine import INDUSTRY_SOURCE_ID, diff_screens, inspect_snapshot, run_screen, snapshot_key
 
 
 DATA_DATE = "2026-11-27"
@@ -40,6 +40,20 @@ def snapshot(*stocks, **extra):
 
 
 class EngineTests(unittest.TestCase):
+    def test_industry_labels_carry_traceable_evidence_and_missing_states(self):
+        matched = {**stock("000001.SZ"), "industry": "银行"}
+        excluded = {**stock("000002.SZ"), "industry": "家电"}
+        missing = {**stock("000003.SZ"), "industry": None}
+        invalid = {**stock("000004.SZ"), "industry": "样本外类别"}
+        cohort = snapshot(matched, excluded, missing, invalid)
+        rows = run_screen(cohort, [rule("industry", "eq", "银行")], CHECK_DATE)["rows"]
+        decisions = [row["rules"][0] for row in rows]
+        self.assertEqual([row["status"] for row in rows], ["matched", "excluded", "unknown", "unknown"])
+        self.assertEqual([item["reasonCode"] for item in decisions], ["pass", "fail", "missing", "untraceable"])
+        self.assertEqual(decisions[0]["evidence"]["source"], INDUSTRY_SOURCE_ID)
+        self.assertIn("SOURCES.md", decisions[0]["source"]["url"])
+        self.assertEqual(decisions[0]["evidence"]["raw"], {"symbol": "000001.SZ", "label": "银行"})
+
     def test_comparisons_use_unrounded_values_and_preserve_evidence(self):
         cohort = snapshot(
             stock("000001.SZ", peTtm=pe(20)),

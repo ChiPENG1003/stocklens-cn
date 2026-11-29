@@ -1,4 +1,4 @@
-import { createRuntime } from './runtime.js'
+import { createRuntime } from './runtime.js?v=industry-1'
 
 const runtime = createRuntime()
 const byId = id => document.getElementById(id)
@@ -23,6 +23,8 @@ const state = {
 }
 
 const metricLabel = metric => state.metrics[metric]?.label ?? metric
+const isCategory = definition => definition?.type === 'category'
+const operatorsFor = definition => isCategory(definition) ? { eq: operatorLabels.eq } : operatorLabels
 const isBusy = () => state.loading || Boolean(state.action || state.checkingMonitor)
 const messageOf = item => typeof item === 'string' ? item
   : item?.message ?? item?.reason ?? '条件需要修改'
@@ -80,6 +82,15 @@ function renderDataset() {
   byId('dataset-status').classList.toggle('is-error', Boolean(datasetError))
   byId('dataset-meta').textContent = datasetError || (snapshot
     ? `${snapshot.asOf} · ${snapshot.stockCount} 只 A 股样本 · 非实时` : '')
+  byId('dataset-scope').textContent = snapshot
+    ? `${snapshot.scope?.market ?? '沪深 A 股'} · ${snapshot.stockCount} 只样本${snapshot.scope?.method ? ' · ' + snapshot.scope.method : ''}`
+    : '目前无法读取数据范围'
+  byId('dataset-description').textContent = snapshot?.description ?? ''
+  const timezone = snapshot?.timezone === 'Asia/Shanghai' ? '北京时间' : snapshot?.timezone
+  byId('dataset-as-of').textContent = snapshot
+    ? [snapshot.asOf, timezone, '历史快照'].filter(Boolean).join(' · ') : '—'
+  byId('dataset-captured-at').textContent = snapshot?.capturedAt ?? '—'
+  byId('dataset-version').textContent = snapshot?.id ?? '—'
 }
 
 async function loadDataset(initial = false) {
@@ -206,19 +217,28 @@ async function applyIntent(text) {
 function renderConditions() {
   const labels = Object.fromEntries(Object.entries(state.metrics).map(([id, definition]) => [id, definition.label]))
   const hasMetrics = Object.keys(labels).length > 0
-  byId('conditions-list').innerHTML = hasMetrics && state.conditions.length ? state.conditions.map(rule => `
+  byId('conditions-list').innerHTML = hasMetrics && state.conditions.length ? state.conditions.map(rule => {
+    const definition = state.metrics[rule.metric]
+    const category = isCategory(definition)
+    const choices = category ? Object.fromEntries(definition.options.map(value => [value, value])) : null
+    return `
     <div class="condition-row" data-rule="${escapeHtml(rule.id)}">
       <label class="field-control"><span>指标</span>
         <select data-field="metric" aria-label="指标">${options(labels, rule.metric)}</select>
       </label>
       <label class="field-control"><span>比较</span>
-        <select data-field="operator" aria-label="比较运算符">${options(operatorLabels, rule.operator)}</select>
+        <select data-field="operator" aria-label="比较运算符">${options(operatorsFor(definition), rule.operator)}</select>
       </label>
-      <label class="field-control condition-threshold"><span>阈值 · ${escapeHtml(state.metrics[rule.metric]?.unit)}</span>
-        <input data-field="threshold" type="number" step="any" value="${escapeHtml(rule.threshold)}" aria-label="阈值">
+      <label class="field-control condition-threshold">
+        ${category
+          ? `<span>行业类别</span><select data-field="threshold" aria-label="行业类别">
+              <option value="">请选择行业</option>${options(choices, rule.threshold)}</select>`
+          : `<span>阈值 · ${escapeHtml(definition?.unit)}</span>
+             <input data-field="threshold" type="number" step="any" value="${escapeHtml(rule.threshold)}" aria-label="阈值">`}
       </label>
       <button type="button" class="icon-button condition-remove" data-remove="${escapeHtml(rule.id)}" title="删除条件" aria-label="删除条件">×</button>
-    </div>`).join('') : `<div class="empty-state">${hasMetrics ? '解析一句选股意图，或手动添加条件。' : '读取指标定义后可编辑条件。'}</div>`
+    </div>`
+  }).join('') : `<div class="empty-state">${hasMetrics ? '解析一句选股意图，或手动添加条件。' : '读取指标定义后可编辑条件。'}</div>`
   renderReadiness()
 }
 
@@ -226,11 +246,22 @@ function conditionIssues(conditions) {
   if (conditions.length > 30) return ['最多可设置 30 条筛选条件。']
   const issues = []
   const bounds = new Map()
+  const categories = new Map()
   for (const condition of conditions) {
     const { metric, operator, threshold } = condition
     const definition = state.metrics[metric]
-    if (!definition || !Object.hasOwn(operatorLabels, operator)) {
+    if (!definition || !Object.hasOwn(operatorsFor(definition), operator)) {
       issues.push('请检查条件的指标和比较符。')
+      continue
+    }
+    if (isCategory(definition)) {
+      if (!definition.options.includes(threshold)) {
+        issues.push(`请为${definition.label}选择一个可用类别。`)
+        continue
+      }
+      const first = categories.get(metric)
+      if (first && first !== threshold) issues.push(`${definition.label}无法同时为${first}和${threshold}。`)
+      else categories.set(metric, threshold)
       continue
     }
     if (!Number.isFinite(threshold) || threshold < (definition.min ?? -Infinity)) {
@@ -386,7 +417,7 @@ function renderResults() {
       ${shownMetrics.map(metric => {
         const matching = row.rules.filter(rule => rule.condition.metric === metric)
         const record = matching.find(rule => rule.status !== 'unknown')?.evidence
-        return `<td class="metric-value">${record ? fmt(record.value) + ' ' + escapeHtml(record.unit) : '—'}</td>`
+        return `<td class="metric-value">${escapeHtml(formatEvidence(metric, record))}</td>`
       }).join('')}
       <td class="row-reason">${tag(row.status === 'matched' ? '通过' : resultLabels[row.status], { matched: 'pass', excluded: 'fail', unknown: 'unknown' }[row.status])}
         <span>${escapeHtml(row.status === 'matched' ? `通过 ${row.rules.length} 项条件` : hint)}</span></td>
@@ -398,7 +429,18 @@ function renderResults() {
 }
 
 function formatCondition(rule) {
-  return `${metricLabel(rule.metric)} ${operatorLabels[rule.operator]} ${exact(rule.threshold)} ${state.metrics[rule.metric]?.unit ?? ''}`
+  return `${metricLabel(rule.metric)} ${operatorLabels[rule.operator]} ${formatEvidence(rule.metric, {
+    value: rule.threshold, unit: state.metrics[rule.metric]?.unit
+  }, true)}`
+}
+
+function formatEvidence(metric, evidence, precise = false) {
+  if (isCategory(state.metrics[metric])) {
+    return typeof evidence?.value === 'string' && evidence.value ? evidence.value : '—'
+  }
+  if (!Number.isFinite(evidence?.value)) return '—'
+  const value = (precise ? exact : fmt)(evidence.value)
+  return evidence.unit ? `${value} ${evidence.unit}` : value
 }
 
 function displaySource(evidence, source) {
@@ -431,13 +473,13 @@ function detail(stockSymbol) {
       const source = directSource ?? state.screen.sources?.[evidence?.source]
       const raw = evidence?.raw
       const rawText = raw == null ? '' : typeof raw === 'object' ? JSON.stringify(raw, null, 2) : String(raw)
-      const shown = evidence && Number.isFinite(evidence.value) ? `${exact(evidence.value)} ${escapeHtml(evidence.unit)}` : '—'
+      const shown = formatEvidence(condition.metric, evidence, true)
       const reasons = { pass: '原始字段通过条件', fail: '原始字段未达到阈值', unknown: '此条件缺少可用证据' }
       return `<section class="evidence-card">
         <div class="evidence-heading"><strong>${escapeHtml(formatCondition(condition))}</strong> ${tag({pass:'通过',fail:'未通过',unknown:'无法判定'}[status], status)}</div>
         <p>${escapeHtml(typeof reason === 'string' ? reason : reasons[status])}</p>
         <dl class="evidence-grid">
-          <div><dt>字段值</dt><dd>${shown}</dd></div>
+          <div><dt>字段值</dt><dd>${escapeHtml(shown)}</dd></div>
           <div><dt>数据时点</dt><dd>${escapeHtml(evidence?.asOf ?? '—')}</dd></div>
           <div><dt>字段</dt><dd>${escapeHtml(evidence?.field ?? '—')}</dd></div>
           <div><dt>来源</dt><dd>${provenance(evidence, source)}</dd></div>
@@ -464,7 +506,7 @@ function compareStocks() {
       ${table('结果', rows.map(row => resultLabels[row.status]))}
       ${ruleMetrics.map(metric => table(metricLabel(metric), rows.map(row => {
         const rule = row.rules.find(item => item.condition.metric === metric && item.status !== 'unknown')
-        return rule ? `${fmt(rule.evidence?.value)} ${escapeHtml(rule.evidence?.unit)}` : '无法判定'
+        return rule ? escapeHtml(formatEvidence(metric, rule.evidence)) : '无法判定'
       }))).join('')}
     </tbody></table></div>`
   byId('compare-dialog').showModal()
@@ -520,14 +562,16 @@ async function checkMonitor(item) {
     if (item.baseline) {
       const added = Object.keys(matched).filter(symbol => !Object.hasOwn(item.baseline, symbol))
       const removed = Object.keys(item.baseline).filter(symbol => !Object.hasOwn(matched, symbol))
-      summary += ` 新增 ${added.length}，移出 ${removed.length}。`
+      const sameVersion = item.snapshotId && item.snapshotId === result.snapshotKey
+      if (sameVersion) summary += ' 与上次检查使用同一快照版本。'
+      else if (item.snapshotId && item.asOf === result.asOf) summary += ' 交易日相同，快照版本已更新。'
+      summary += added.length || removed.length ? ` 新增 ${added.length}，移出 ${removed.length}。` : ' 入选名单未变。'
       if (added.length) summary += ` 新增 ${added.map(symbol => matched[symbol]).join('、')}。`
       if (removed.length) summary += ` 移出 ${removed.map(symbol => item.baseline[symbol]).join('、')}。`
-      if (item.asOf === result.asOf) summary += ' 本次使用同一数据时点。'
     }
     if (!state.monitors.some(monitor => monitor.id === item.id)) return
     const updated = state.monitors.map(monitor => monitor.id === item.id
-      ? { ...monitor, baseline: matched, asOf: result.asOf, summary } : monitor)
+      ? { ...monitor, baseline: matched, asOf: result.asOf, snapshotId: result.snapshotKey, summary } : monitor)
     if (persist('monitors', updated)) state.monitors = updated
   } catch (error) {
     state.monitorErrors.set(item.id, `检查失败：${messageOf(error)}。请重试。${item.summary ? '下方为上次成功结果。' : ''}`)
@@ -574,7 +618,18 @@ byId('conditions-list').addEventListener('input', event => {
   if (!rule) return
   const field = event.target.dataset.field
   if (!['metric', 'operator', 'threshold'].includes(field)) return
-  rule[field] = field === 'threshold' ? (event.target.value === '' ? '' : event.target.valueAsNumber) : event.target.value
+  const previousCategory = isCategory(state.metrics[rule.metric])
+  if (field === 'metric') {
+    rule.metric = event.target.value
+    const nextCategory = isCategory(state.metrics[rule.metric])
+    if (previousCategory !== nextCategory) {
+      rule.operator = nextCategory ? 'eq' : 'gte'
+      rule.threshold = ''
+    }
+  } else {
+    rule[field] = field === 'threshold' && !previousCategory && event.target.value !== ''
+      ? event.target.valueAsNumber : event.target.value
+  }
   rule.origin = 'manual'
   markChanged()
   if (field === 'metric') renderConditions()
@@ -588,10 +643,12 @@ byId('conditions-list').addEventListener('click', event => {
 })
 byId('condition-add').addEventListener('click', () => {
   if (!state.snapshot || isBusy() || state.conditions.length >= 30) return
-  state.conditions.push({ id: makeId(), metric: Object.keys(state.metrics)[0], operator: 'gte', threshold: '', origin: 'manual' })
+  const metric = Object.keys(state.metrics)[0]
+  const operator = isCategory(state.metrics[metric]) ? 'eq' : 'gte'
+  state.conditions.push({ id: makeId(), metric, operator, threshold: '', origin: 'manual' })
   markChanged()
   renderConditions()
-  byId('conditions-list').querySelector('.condition-row:last-child input')?.focus()
+  byId('conditions-list').querySelector('.condition-row:last-child [data-field="threshold"]')?.focus()
 })
 byId('workspace-tabs').addEventListener('click', event => {
   const view = event.target.closest('[data-view]')?.dataset.view
@@ -645,6 +702,8 @@ for (const [list, key] of [['saved-list', 'saved'], ['monitor-list', 'monitors']
   })
 }
 byId('dataset-refresh').addEventListener('click', () => void loadDataset())
+byId('dataset-open').addEventListener('click', () => byId('dataset-dialog').showModal())
+byId('dataset-close').addEventListener('click', () => byId('dataset-dialog').close())
 byId('run-screen').addEventListener('click', executeScreen)
 byId('save-strategy').addEventListener('click', () => storeStrategy(false))
 byId('monitor-create').addEventListener('click', () => storeStrategy(true))

@@ -8,12 +8,19 @@ import operator
 import re
 from urllib.parse import urlsplit
 
-from .intent import METRICS, validate_conditions
+from .intent import INDUSTRIES, METRICS, validate_conditions
 
 
 SHANGHAI_TIME = timezone(timedelta(hours=8))
 UNIX_EPOCH = date(1970, 1, 1)
 FINANCIAL_METRICS = {"revenueGrowth", "profitGrowth", "roe"}
+INDUSTRY_SOURCE_ID = "stocklens-industry-method"
+INDUSTRY_SOURCE = {
+    "title": "StockLens 样本行业标签",
+    "provider": "StockLens",
+    "url": "https://github.com/ChiPENG1003/stocklens-cn/blob/main/data/SOURCES.md#行业标签",
+    "section": "行业标签",
+}
 COUNTS = {"matched": 0, "excluded": 0, "unknown": 0, "total": 0}
 COMPARISONS = {
     "gt": operator.gt, "gte": operator.ge, "lt": operator.lt,
@@ -142,9 +149,26 @@ def linked_source_problem(evidence, sources, data_date):
     return None
 
 
-def rule_result(condition, sources, metrics, data_date):
+def industry_evidence(stock, data_date):
+    label = stock.get("industry")
+    return {
+        "value": label,
+        "unit": METRICS["industry"]["unit"],
+        "asOf": data_date.isoformat(),
+        "field": "stocks[].industry",
+        "method": "按本项目为样本标注的单一行业类别进行精确匹配。",
+        "raw": {"symbol": stock["symbol"], "label": label},
+        "source": INDUSTRY_SOURCE_ID,
+    }
+
+
+def rule_result(condition, sources, stock, data_date):
     metric = condition["metric"]
-    record = metrics.get(metric) if isinstance(metrics, dict) else None
+    metrics = stock.get("metrics")
+    if metric == "industry":
+        record = industry_evidence(stock, data_date)
+    else:
+        record = metrics.get(metric) if isinstance(metrics, dict) else None
     evidence = record if isinstance(record, dict) else None
     primary_id = evidence.get("source") if evidence is not None else None
     source = sources.get(primary_id) if is_text(primary_id) else None
@@ -164,9 +188,13 @@ def rule_result(condition, sources, metrics, data_date):
         return unknown(*problem)
 
     value = evidence.get("value")
-    if value is None:
+    category = METRICS[metric].get("type") == "category"
+    if value is None or (category and value == ""):
         return unknown(*DATA_REASONS["missing"])
-    if type(value) not in (int, float) or (isinstance(value, float) and not math.isfinite(value)):
+    if category and value not in INDUSTRIES:
+        return unknown("untraceable", "行业标签不在样本支持的分类中。")
+    if not category and (type(value) not in (int, float) or
+                         isinstance(value, float) and not math.isfinite(value)):
         return unknown(*DATA_REASONS["invalid"])
 
     reporting_date = parse_date(evidence.get("asOf"))
@@ -199,10 +227,13 @@ def rule_result(condition, sources, metrics, data_date):
 
     passed = COMPARISONS[condition["operator"]](value, condition["threshold"])
     outcome = "pass" if passed else "fail"
+    if category:
+        reason = f"行业标签为「{value}」。" if passed else f"行业标签为「{value}」，与所选行业不同。"
+    else:
+        reason = "达到筛选阈值。" if passed else "未达到筛选阈值。"
     return {
         "condition": condition, "status": outcome, "reasonCode": outcome,
-        "reason": "达到筛选阈值。" if passed else "未达到筛选阈值。",
-        "evidence": evidence, "source": source,
+        "reason": reason, "evidence": evidence, "source": source,
     }
 
 
@@ -224,11 +255,13 @@ def run_screen(snapshot, conditions, as_of=None, snapshot_id=None):
     sources = snapshot.get("sources")
     if not isinstance(sources, dict):
         sources = {}
+    if any(condition["metric"] == "industry" for condition in validation["conditions"]):
+        sources = {**sources, INDUSTRY_SOURCE_ID: INDUSTRY_SOURCE}
     counts = {**COUNTS, "total": len(snapshot["stocks"])}
     rows = []
     for stock in snapshot["stocks"]:
         rules = [
-            rule_result(condition, sources, stock.get("metrics"), data_date)
+            rule_result(condition, sources, stock, data_date)
             for condition in validation["conditions"]
         ]
         outcomes = {rule["status"] for rule in rules}

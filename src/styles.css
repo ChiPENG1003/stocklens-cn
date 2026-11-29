@@ -296,6 +296,16 @@ h3 { font-size: 15px; }
 
 .dataset-refresh { font-size: 17px; }
 
+.dataset-actions, .dataset-source-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dataset-actions { flex: none; }
+.dataset-actions .text-button { font-size: 12px; white-space: nowrap; }
+.dataset-source-links { flex-wrap: wrap; }
+
 .control-grid {
   display: grid;
   grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
@@ -769,6 +779,24 @@ tbody tr:hover { background: #172433; }
 .dialog-content ul { margin: 0; padding-left: 21px; }
 .dialog-content li + li { margin-top: 8px; }
 .dialog-content a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 9px 16px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-inset);
+}
+
+.evidence-grid dt { color: var(--muted); font-size: 12px; }
+.evidence-grid dd { min-width: 0; margin: 2px 0 0; }
+
+.evidence-card { display: grid; gap: 8px; }
+.evidence-card + .evidence-card { padding-top: 12px; border-top: 1px solid var(--line); }
+.evidence-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .key-value-table th { width: 28%; }
 

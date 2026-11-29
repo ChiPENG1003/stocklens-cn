@@ -11,6 +11,19 @@ CHECK_DATE = "2026-11-29"
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_numeric_and_industry_conditions_select_only_banks(self):
+        request = parse_intent("营收同比大于 5% 且只看银行股")
+        self.assertFalse(request["unsupported"])
+        result = run_screen(SNAPSHOT, request["conditions"], CHECK_DATE)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["counts"], {"matched": 2, "excluded": 10, "unknown": 0, "total": 12})
+        self.assertEqual(
+            [row["name"] for row in result["rows"] if row["status"] == "matched"],
+            ["招商银行", "工商银行"],
+        )
+        excluded = next(row for row in result["rows"] if row["name"] == "宁德时代")
+        self.assertEqual([decision["status"] for decision in excluded["rules"]], ["pass", "fail"])
+
     def test_clarified_intent_screens_the_archived_sample(self):
         parsed = parse_intent("经营改善、估值合理、走势相对稳定")
         self.assertFalse(parsed["compliance"]["blocked"])

@@ -73,6 +73,9 @@ class Workbench:
             "id": self.key,
             "asOf": self.snapshot["asOf"],
             "stockCount": len(self.snapshot["stocks"]),
+            **{field: self.snapshot[field] for field in (
+                "mode", "name", "capturedAt", "timezone", "scope", "description", "provider",
+            ) if field in self.snapshot},
         }
 
     def screen_result(self, conditions):

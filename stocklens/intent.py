@@ -8,6 +8,9 @@ from math import isfinite
 from .intent_model import classify_fuzzy_intent
 
 
+INDUSTRIES = ("银行", "保险", "白酒", "家电", "汽车", "电池", "通信运营", "公用事业", "光伏", "医药")
+
+
 METRICS = {
     "revenueGrowth": {
         "label": "营业收入同比",
@@ -161,7 +164,15 @@ METRICS = {
             "净资产回报率",
             "ROE"
         ]
-    }
+    },
+    "industry": {
+        "label": "行业",
+        "unit": "类别",
+        "type": "category",
+        "description": "匹配当前演示样本中的项目行业标签。",
+        "operators": ["eq"],
+        "options": list(INDUSTRIES),
+    },
 }
 
 OPERATORS = {"gt":">","gte":"≥","lt":"<","lte":"≤","eq":"="}
@@ -273,7 +284,7 @@ _COMPLIANCE_RULES = (
 _ALIAS_TO_METRIC = {
     unicodedata.normalize("NFKC", alias).lower(): metric
     for metric, config in METRICS.items()
-    for alias in config["aliases"]
+    for alias in config.get("aliases", ())
 }
 
 
@@ -308,10 +319,30 @@ _FINANCIAL_PERIOD = re.compile(
     r"(?:连续|连着|每个?|最近|近|过去|截至|第)\s*[一二三四五六七八九十两0-9]+\s*(?:个)?(?:季度|季|期)"
     r"|(?:单季|逐季|每(?:个|一)?季(?:度)?|任一季度|去年|前年|上季度|上季|上半年|下半年|本季|一季报|二季报|三季报|四季报|中报|年报)"
 )
+_INDUSTRY_LABELS = "|".join(INDUSTRIES)
+_INDUSTRY_NOUN = r"(?:行业|板块|股票|股(?!价|息|权|东|份|利|市))"
+_INDUSTRY_SELECTION = r"只看|只考虑|只选|只限|仅看|仅选|仅考虑|仅限|限定(?:为)?|限于|锁定"
+_INDUSTRY_PATTERN = re.compile(
+    rf"(?:行业|板块)\s*(?:等于|属于|为|是|=|:|限定为|只选)\s*"
+    rf"(?P<field>{_INDUSTRY_LABELS})(?:{_INDUSTRY_NOUN}|(?=\s*$))"
+    rf"|(?:{_INDUSTRY_SELECTION})\s*(?P<selection>{_INDUSTRY_LABELS})(?:{_INDUSTRY_NOUN}|(?=\s*$))"
+    rf"|(?P<noun>{_INDUSTRY_LABELS})\s*{_INDUSTRY_NOUN}"
+    rf"|^\s*(?P<plain>{_INDUSTRY_LABELS})\s*$"
+)
+_INDUSTRY_QUALIFIER = re.compile(
+    r"(?:排除|剔除|去掉|避开|避免|不看|不选|不考虑|不包含|不包括|不含|不限于|"
+    r"不想要|不太想要|不需要|不希望|不接受|不要(?:看|选|考虑)?|非|不|"
+    r"中小|股份制|国有|民营|地方|大型|中资|外资|城商|农商|区域性|全国性)"
+    r"\s*(?:(?:所有|任何|这些|那些)\s*)?$"
+)
+_INDUSTRY_REJECTION = re.compile(
+    r"^\s*(?:不是(?:我)?(?:想要|要|考虑|需要)的?|(?:我)?不(?:考虑|选|看|想要)(?:的)?)\s*(?:吧)?$"
+)
 _UNIVERSE = re.compile(
     r"(?:只看|只考虑|仅看|仅考虑|限定|锁定|排除|不看|剔除)\s*(?:[\u4e00-\u9fff]{1,10}(?:股|行业|板块))"
     r"|(?:银行|保险|券商|半导体|煤炭|白酒|汽车|医药|科技|消费|能源|金融|军工|电力)股"
     r"|(?:行业|板块)(?:为|是|只选|限定|排除|不含)\s*[\u4e00-\u9fff]{1,12}"
+    rf"|(?:{_INDUSTRY_SELECTION})\s*[\u4e00-\u9fff]{{1,12}}$"
     r"|(?<![0-9])[036][0-9]{5}\.(?:SH|SZ)(?![A-Z0-9])",
     re.IGNORECASE,
 )
@@ -470,10 +501,25 @@ def _parse_part(phrase, conditions, clarifications, unsupported):
     if not phrase:
         return
 
+    industries, industry_spans = [], []
+    for hit in _INDUSTRY_PATTERN.finditer(phrase):
+        qualifier = _INDUSTRY_QUALIFIER.search(phrase[:hit.start()])
+        rejection = _INDUSTRY_REJECTION.fullmatch(phrase[hit.end():])
+        start = qualifier.start() if qualifier else hit.start()
+        stop = len(phrase) if rejection else hit.end()
+        industry_spans.append((start, stop))
+        if qualifier or rejection:
+            warning = f"行业条件支持精确选择已有类别，暂时无法执行「{phrase[start:stop]}」。"
+            if warning not in unsupported:
+                unsupported.append(warning)
+        else:
+            industries.append((hit.group(hit.lastgroup), hit.group()))
+
     unavailable = [
         hit for pattern in (*_UNSUPPORTED_METRICS, _UNIVERSE) for hit in pattern.finditer(phrase)
+        if pattern is not _UNIVERSE or not any(start < hit.end() and hit.start() < stop for start, stop in industry_spans)
     ]
-    consumed = [match.span() for match in unavailable]
+    consumed = industry_spans + [match.span() for match in unavailable]
     for match in unavailable:
         message = f"当前数据集未提供「{match.group()}」条件。"
         if message not in unsupported:
@@ -539,6 +585,16 @@ def _parse_part(phrase, conditions, clarifications, unsupported):
         if not any(item["id"] == family[0] for item in clarifications):
             clarifications.append(_clarify(family, match.group(), bool(negation)))
 
+    for industry, expression in industries:
+        conditions.append({
+            "id": f"explicit-{len(conditions) + 1}",
+            "metric": "industry",
+            "operator": "eq",
+            "threshold": industry,
+            "origin": "explicit",
+            "phrase": expression,
+        })
+
     for residue in _unconsumed_text(phrase, consumed):
         cleaned = _clean(residue)
         if not cleaned or _GENERIC.fullmatch(cleaned) or (consumed and _FUZZY_SUFFIX_FILLERS.fullmatch(cleaned)):
@@ -588,6 +644,15 @@ def parse_intent(value):
 def _conflicts(conditions):
     for metric, group in groupby(sorted(conditions, key=lambda item: item["metric"]), key=lambda item: item["metric"]):
         rules = list(group)
+        if METRICS[metric].get("type") == "category":
+            first = rules[0]
+            other = next((rule for rule in rules[1:] if rule["threshold"] != first["threshold"]), None)
+            if other:
+                yield {
+                    "metric": metric, "conditionIds": [first["id"], other["id"]],
+                    "message": f"行业不能同时是「{first['threshold']}」和「{other['threshold']}」。",
+                }
+            continue
         lower = max(
             (rule for rule in rules if rule["operator"] in {"eq", "gt", "gte"}),
             key=lambda rule: (rule["threshold"], rule["operator"] == "gt"), default=None,
@@ -625,15 +690,21 @@ def validate_conditions(value):
         ids.add(identifier)
         metric, operator, threshold = (entry.get(key) for key in ("metric", "operator", "threshold"))
         config = METRICS.get(metric) if isinstance(metric, str) else None
-        if not config or not isinstance(operator, str) or operator not in OPERATORS:
+        if not config or not isinstance(operator, str) or operator not in config.get("operators", OPERATORS):
             errors.append({"code": "conditionSchema", "conditionId": identifier,
                            "message": f"第 {index} 条条件的指标或比较符无效。"})
             continue
-        minimum = config.get("min")
-        if not _finite_number(threshold) or (minimum is not None and threshold < minimum):
-            suffix = f"，最小值为 {minimum}" if minimum is not None else ""
+        if config.get("type") == "category":
+            problem = None if threshold in config["options"] else "请选择当前样本覆盖的行业。"
+        else:
+            minimum = config.get("min")
+            problem = None
+            if not _finite_number(threshold) or (minimum is not None and threshold < minimum):
+                suffix = f"，最小值为 {minimum}" if minimum is not None else ""
+                problem = f"请为{config['label']}输入可用的{config['unit']}数值{suffix}。"
+        if problem:
             errors.append({"code": "conditionThreshold", "conditionId": identifier,
-                           "message": f"请为{config['label']}输入可用的{config['unit']}数值{suffix}。"})
+                           "message": problem})
             continue
         origin = entry.get("origin")
         condition = {

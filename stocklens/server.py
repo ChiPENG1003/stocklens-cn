@@ -16,16 +16,17 @@ MAX_REQUEST_BYTES = 64 * 1024
 SOURCE_FILES = frozenset({"app.js", "runtime.js", "styles.css"})
 
 
-def create_application(root=ROOT):
-    data_file = root / "data" / "snapshot.json"
+def create_application(root=ROOT, snapshot_file=None):
+    data_file = Path(snapshot_file) if snapshot_file is not None else root / "data" / "snapshot.json"
     workbench = None
     loaded_version = None
+    failed_refresh = False
     lock = RLock()
 
     def get_workbench(refresh=False):
-        nonlocal workbench, loaded_version
+        nonlocal workbench, loaded_version, failed_refresh
         with lock:
-            if workbench is None or refresh:
+            if workbench is None or refresh or failed_refresh:
                 try:
                     stat = data_file.stat()
                     version = (stat.st_mtime_ns, stat.st_size)
@@ -37,7 +38,9 @@ def create_application(root=ROOT):
                             workbench.replace_snapshot(snapshot)
                         loaded_version = version
                 except (OSError, ValueError) as error:
+                    failed_refresh = True
                     raise WorkbenchError("数据快照读取或校验失败。") from error
+                failed_refresh = False
             return workbench
 
     def application(environ, start_response):
@@ -104,7 +107,7 @@ class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-application = create_application()
+application = create_application(snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None)
 
 
 if __name__ == "__main__":

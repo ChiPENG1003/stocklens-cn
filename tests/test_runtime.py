@@ -42,6 +42,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(status, 200)
         boot = bootstrap["data"]
         self.assertEqual(boot["snapshot"]["stockCount"], 12)
+        self.assertEqual(boot["snapshot"]["asOf"], SNAPSHOT["asOf"])
+        self.assertEqual(boot["snapshot"]["scope"], SNAPSHOT["scope"])
         self.assertEqual(boot["defaultResult"]["counts"]["matched"], 3)
         changed = deepcopy(DEFAULT_CONDITIONS)
         changed[-1]["threshold"] = 40
@@ -76,9 +78,24 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(invoke(app, "initialize")[0], 200)
             data_file.write_text("bad json", encoding="utf-8")
             self.assertEqual(invoke(app, "checkMonitor", {"conditions": DEFAULT_CONDITIONS})[0], 503)
+            self.assertEqual(invoke(app, "runScreen", {"conditions": DEFAULT_CONDITIONS})[0], 503)
             self.assertEqual(invoke(app, "refresh")[0], 503)
             data_file.write_text(SNAPSHOT_TEXT, encoding="utf-8")
             self.assertEqual(invoke(app, "refresh")[0], 200)
+
+    def test_authorized_snapshot_path_uses_same_validation(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            alternate = root / "replacement.json"
+            app = create_application(root, snapshot_file=alternate)
+            self.assertEqual(invoke(app, "initialize")[0], 503)
+            replacement = deepcopy(SNAPSHOT)
+            replacement["name"] = "授权测试快照"
+            alternate.write_text(json.dumps(replacement, ensure_ascii=False), encoding="utf-8")
+            status, output = invoke(app, "initialize")
+            self.assertEqual(status, 200)
+            self.assertEqual(output["data"]["snapshot"]["name"], "授权测试快照")
+            self.assertEqual(output["data"]["defaultResult"]["counts"]["matched"], 3)
 
     def test_native_api_validates_operation_and_shape(self):
         app = create_application()

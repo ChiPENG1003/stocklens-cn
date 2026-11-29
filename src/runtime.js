@@ -1,6 +1,8 @@
 // Both deployment targets execute the same Python package.
-const bootUrl = new URL('../data/bootstrap.json', import.meta.url)
+const release = new URL(import.meta.url).search
+const bootUrl = new URL(`../data/bootstrap.json${release}`, import.meta.url)
 const apiUrl = new URL('../api/workbench', import.meta.url)
+const workerUrl = new URL(`./python-worker.js${release}`, import.meta.url)
 const waitLimit = 25000
 
 async function readJson(url, options, label) {
@@ -58,7 +60,7 @@ function createWorkerRuntime() {
 
   function getWorker() {
     if (worker) return worker
-    worker = new Worker(new URL('./python-worker.js', import.meta.url), { type: 'module' })
+    worker = new Worker(workerUrl, { type: 'module' })
     worker.addEventListener('message', ({ data }) => {
       const task = pending.get(data.id)
       if (!task) return

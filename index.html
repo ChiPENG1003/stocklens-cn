@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="把选股想法转成可核查的数据条件，并查看每只股票的筛选依据。">
   <title>择股 · 自然语言选股工作台</title>
-  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/styles.css?v=industry-1">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到工作台</a>
@@ -40,7 +40,10 @@
               <div id="dataset-meta" class="dataset-meta"></div>
             </div>
           </div>
-          <button id="dataset-refresh" type="button" class="icon-button dataset-refresh" title="重新读取数据" aria-label="重新读取数据">↻</button>
+          <div class="dataset-actions">
+            <button id="dataset-open" type="button" class="text-button" aria-haspopup="dialog" aria-controls="dataset-dialog">数据口径</button>
+            <button id="dataset-refresh" type="button" class="icon-button dataset-refresh" title="重新读取数据" aria-label="重新读取数据">↻</button>
+          </div>
         </div>
       </section>
 
@@ -59,6 +62,7 @@
               <button type="button" class="chip" data-intent="经营改善、估值合理、走势相对稳定">经营改善与稳健</button>
               <button type="button" class="chip" data-intent="市盈率低于25倍，归母净利润同比超过0%">低估值与增长</button>
               <button type="button" class="chip" data-intent="走势相对稳定，估值合理">稳健走势</button>
+              <button type="button" class="chip" data-intent="营收同比大于 5% 且只看银行股">银行股</button>
               <button type="button" class="chip" data-intent="市盈率高于30倍，市盈率低于20倍">检查条件冲突</button>
             </div>
             <div class="intent-actions">
@@ -128,7 +132,7 @@
       <header class="page-intro">
         <div class="intro-copy">
           <h1 id="monitor-title">监控任务</h1>
-          <p>用当前可用数据手动检查策略，并查看候选名单的变化。</p>
+          <p>使用当前数据快照手动复查策略，按快照版本比较入选名单。</p>
         </div>
       </header>
       <div id="monitor-list" class="collection-list"></div>
@@ -140,6 +144,28 @@
     </footer>
   </main>
 
+  <dialog id="dataset-dialog" class="workspace-dialog" aria-labelledby="dataset-title">
+    <div class="dialog-header">
+      <h2 id="dataset-title">数据口径与来源</h2>
+      <button id="dataset-close" type="button" class="icon-button" aria-label="关闭数据口径">×</button>
+    </div>
+    <div class="dialog-content">
+      <p id="dataset-description" class="muted"></p>
+      <dl class="evidence-grid">
+        <div><dt>筛选范围</dt><dd id="dataset-scope">—</dd></div>
+        <div><dt>行情时点</dt><dd id="dataset-as-of">—</dd></div>
+        <div><dt>快照整理日期</dt><dd id="dataset-captured-at">—</dd></div>
+        <div><dt>快照版本（SHA-256）</dt><dd><code id="dataset-version">—</code></dd></div>
+      </dl>
+      <p>财务字段和行情观察各有来源记录。市盈率、市净率与波动率按项目口径计算，逐股依据可查看输入、时点和单位。行业采用当前样本的项目分类。</p>
+      <p class="muted">当前使用历史样本，扶摇与 iFinD 暂无可用授权连接。部分公开行情的再发布授权仍待确认。</p>
+      <nav class="dataset-source-links" aria-label="数据来源链接">
+        <a href="https://github.com/ChiPENG1003/stocklens-cn/blob/main/data/SOURCES.md" target="_blank" rel="noopener noreferrer">完整数据口径 ↗</a>
+        <a href="https://fuyao.aicubes.cn/docs/quickstart/" target="_blank" rel="noopener noreferrer">扶摇接入文档 ↗</a>
+        <a href="https://mcp.51ifind.com/" target="_blank" rel="noopener noreferrer">iFinD MCP ↗</a>
+      </nav>
+    </div>
+  </dialog>
   <dialog id="details-dialog" class="workspace-dialog" aria-labelledby="details-title">
     <div class="dialog-header">
       <h2 id="details-title">筛选依据</h2>
@@ -155,6 +181,6 @@
     <div id="compare-content" class="dialog-content"></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./src/app.js?v=python-1"></script>
+  <script type="module" src="./src/app.js?v=industry-1"></script>
 </body>
 </html>
