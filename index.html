@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f0d">
   <meta name="description" content="把选股想法转成可核查的数据条件，并查看每只股票的筛选依据。">
   <title>择股 · 自然语言选股工作台</title>
-  <link rel="stylesheet" href="./src/styles.css?v=industry-1">
+  <link rel="stylesheet" href="./src/styles.css?v=lens-2">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到工作台</a>
@@ -21,15 +22,18 @@
         <button type="button" class="workspace-tab" data-view="saved" aria-controls="saved-view" aria-pressed="false">已保存</button>
         <button type="button" class="workspace-tab" data-view="monitor" aria-controls="monitor-view" aria-pressed="false">监控任务</button>
       </nav>
-      <span class="market-label"><span aria-hidden="true"></span>A 股研究</span>
+      <div class="topbar-actions">
+        <a class="topbar-link" href="https://github.com/ChiPENG1003/stocklens-cn" target="_blank" rel="noopener noreferrer">源代码 ↗</a>
+        <span class="market-label"><span aria-hidden="true"></span>A 股研究</span>
+      </div>
     </div>
   </header>
 
   <main id="main" class="workspace">
     <div class="view" id="screen-view">
-      <section class="page-intro" aria-labelledby="screen-title">
+      <section class="page-intro hero" aria-labelledby="screen-title">
         <div class="intro-copy">
-          <h1 id="screen-title">自然语言选股</h1>
+          <h1 id="screen-title">一句话选股<br>逐只核对依据</h1>
           <p>把选股想法转成可编辑的数据条件，逐只核对入选与排除依据。</p>
         </div>
         <div class="dataset-card" aria-label="数据状态">
@@ -51,7 +55,6 @@
         <section class="panel intent-panel" aria-labelledby="intent-title">
           <div class="panel-header">
             <div class="panel-heading">
-              <span class="section-icon intent-icon" aria-hidden="true">✦</span>
               <h2 id="intent-title">选股意图</h2>
             </div>
           </div>
@@ -77,7 +80,6 @@
         <section class="panel conditions-panel" aria-labelledby="conditions-title">
           <div class="panel-header">
             <div class="panel-heading">
-              <span class="section-icon rule-icon" aria-hidden="true"><i></i><i></i><i></i></span>
               <h2 id="conditions-title">筛选条件</h2>
             </div>
             <button id="condition-add" type="button" class="button button-quiet compact" disabled>＋ 添加条件</button>
@@ -181,6 +183,6 @@
     <div id="compare-content" class="dialog-content"></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./src/app.js?v=industry-1"></script>
+  <script type="module" src="./src/app.js?v=lens-2"></script>
 </body>
 </html>
