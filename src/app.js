@@ -1,35 +1,31 @@
-import { fetchSnapshot } from './dataset.js'
-import { diffScreens, inspectSnapshot, runScreen } from './engine.js'
-import { METRICS, parseIntent, validateConditions } from './intent.js'
+import { createRuntime } from './runtime.js'
 
+const runtime = createRuntime()
 const byId = id => document.getElementById(id)
 const resultLabels = { matched: '入选', excluded: '排除', unknown: '无法判定' }
 const operatorLabels = { gt: '>', gte: '≥', lt: '<', lte: '≤', eq: '=' }
 const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 })
 const fmt = value => Number.isFinite(value) ? numberFormat.format(value) : '—'
-const assetUrl = new URL('../data/snapshot.json', import.meta.url)
+const exact = value => Number.isFinite(value) ? String(value) : '—'
 const makeId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 const options = (items, selected) => Object.entries(items).map(([key, label]) =>
   `<option value="${escapeHtml(key)}"${key === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')
 const tag = (text, status) => `<span class="status-badge is-${status}">${escapeHtml(text)}</span>`
-const metrics = Object.fromEntries(Object.entries(METRICS).map(([id, info]) => [id, info.label]))
-const sampleMetrics = [
-  { metric: 'revenueGrowth', operator: 'gte', threshold: 5 },
-  { metric: 'peTtm', operator: 'gt', threshold: 0 },
-  { metric: 'peTtm', operator: 'lte', threshold: 35 }
-]
-
 const state = {
-  snapshot: null, datasetError: '', loading: false,
-  conditions: sampleMetrics.filter(rule => METRICS[rule.metric]).map(rule => ({
-    ...rule, id: makeId(), origin: 'manual'
-  })),
-  intent: null, pending: new Set(), unsupportedConfirmed: false,
-  screen: null, resultTab: 'matched', selected: new Set(), impact: null,
+  snapshot: null, metrics: {}, datasetError: '', loading: false, action: '',
+  conditions: [],
+  intent: null, intentError: '', pending: new Set(), unsupportedConfirmed: false,
+  screen: null, screenError: '', resultTab: 'matched', selected: new Set(), impact: null,
+  checkingMonitor: null, monitorErrors: new Map(),
   dirty: false, sample: true, saved: restore('strategies'), monitors: restore('monitors')
 }
+
+const metricLabel = metric => state.metrics[metric]?.label ?? metric
+const isBusy = () => state.loading || Boolean(state.action || state.checkingMonitor)
+const messageOf = item => typeof item === 'string' ? item
+  : item?.message ?? item?.reason ?? '条件需要修改'
 
 function restore(key) {
   try {
@@ -71,35 +67,46 @@ function showView(view) {
 function markChanged() {
   state.dirty = true
   state.sample = false
+  state.screenError = ''
   renderReadiness()
   renderResults()
 }
 
 function renderDataset() {
   const { snapshot, loading, datasetError } = state
-  byId('dataset-refresh').disabled = loading
+  byId('dataset-refresh').disabled = isBusy()
   byId('dataset-status').textContent = loading ? '正在读取' : datasetError ? '读取失败' : '历史快照'
   byId('dataset-status').dataset.state = datasetError ? 'error' : loading ? 'loading' : 'ready'
   byId('dataset-status').classList.toggle('is-error', Boolean(datasetError))
   byId('dataset-meta').textContent = datasetError || (snapshot
-    ? `${snapshot.asOf} · ${snapshot.stocks.length} 只 A 股样本 · 非实时` : '')
+    ? `${snapshot.asOf} · ${snapshot.stockCount} 只 A 股样本 · 非实时` : '')
 }
 
 async function loadDataset(initial = false) {
-  if (state.loading) return
+  if (isBusy()) return
+  const previousId = state.snapshot?.id
   state.loading = true
   state.datasetError = ''
+  state.screenError = ''
   renderDataset()
   renderReadiness()
   try {
-    const snapshot = await fetchSnapshot(assetUrl)
-    const inspection = inspectSnapshot(snapshot)
-    if (!inspection.ok) throw new Error(inspection.error)
+    const { snapshot, metrics, defaultConditions, defaultResult } = await (initial ? runtime.initialize() : runtime.refresh())
+    if (!snapshot?.id || !snapshot.asOf || !snapshot.stockCount || !Object.keys(metrics ?? {}).length) {
+      throw new Error('返回的数据缺少快照标识、样本数量或指标定义。')
+    }
     state.snapshot = snapshot
-    if (!initial) {
+    state.metrics = metrics
+    if (state.sample && Array.isArray(defaultConditions)) state.conditions = structuredClone(defaultConditions)
+    if (previousId && previousId !== snapshot.id) {
       state.screen = null
       state.impact = null
       state.selected.clear()
+    }
+    const initialResult = defaultResult?.result ?? defaultResult
+    if (state.sample && initialResult?.ok) {
+      state.screen = initialResult
+      state.resultTab = preferredResultTab(initialResult)
     }
   } catch (error) {
     state.snapshot = null
@@ -110,10 +117,14 @@ async function loadDataset(initial = false) {
   } finally {
     state.loading = false
     renderDataset()
-    renderReadiness()
+    renderConditions()
+    renderCollections()
     renderResults()
   }
-  if (initial && state.snapshot && state.conditions.length) executeScreen()
+  if (initial && state.snapshot) {
+    if (!state.screen) await executeScreen()
+    else if (runtime.warmup) void runtime.warmup().catch(() => {})
+  }
   if (!initial && state.snapshot) toast('数据已重新读取，可以运行筛选。')
 }
 
@@ -123,17 +134,29 @@ function renderIntent() {
   const box = byId('intent-clarifications')
   status.className = 'intent-status'
   box.innerHTML = ''
+  if (state.action === 'parse') {
+    status.textContent = '正在解析意图。首次运行可能需要几秒。'
+    return
+  }
+  if (state.intentError) {
+    status.classList.add('inline-alert', 'is-error')
+    status.textContent = state.intentError
+  }
   if (!intent) return
   if (intent.compliance?.blocked) {
     status.classList.add('inline-alert', 'is-error')
-    status.textContent = intent.compliance.flags?.map(flag => flag.message).filter(Boolean).join('；') ||
-      '请改用可核查的筛选指标。产品仅支持研究筛选。'
+    if (!state.intentError) {
+      status.textContent = intent.compliance.flags?.map(flag => flag.message).filter(Boolean).join('；') ||
+        '请改用可核查的筛选指标。产品仅支持研究筛选。'
+    }
     return
   }
   const questions = intent.clarifications.filter(question => state.pending.has(question.id))
-  status.textContent = questions.length
-    ? `有 ${questions.length} 项含义待确认。请选一个口径，也可跳过该项。`
-    : state.conditions.length ? '条件已整理，可在右侧调整后运行。' : '请填写明确阈值，或在右侧手动添加条件。'
+  if (!state.intentError) {
+    status.textContent = questions.length
+      ? `有 ${questions.length} 项含义待确认。请选一个口径，也可跳过该项。`
+      : state.conditions.length ? '条件已整理，可在右侧调整后运行。' : '请填写明确阈值，或在右侧手动添加条件。'
+  }
   box.innerHTML = questions.map(question => `
     <div class="clarification-card">
       <p><strong>${escapeHtml(question.phrase)}</strong> · ${escapeHtml(question.question)}</p>
@@ -156,47 +179,100 @@ function renderIntent() {
   }
 }
 
-function applyIntent(text) {
-  state.intent = parseIntent(text)
-  state.conditions = state.intent.compliance?.blocked ? [] : state.intent.conditions.map(condition => ({ ...condition }))
-  state.pending = new Set(state.intent.clarifications.map(question => question.id))
-  state.unsupportedConfirmed = false
-  markChanged()
+async function applyIntent(text) {
+  if (!state.snapshot || isBusy()) return
+  state.action = 'parse'
+  state.intentError = ''
   renderIntent()
-  renderConditions()
+  renderDataset()
+  renderReadiness()
+  try {
+    const intent = await runtime.parseIntent(text)
+    state.conditions = intent.compliance?.blocked ? [] : intent.conditions.map(condition => ({ ...condition }))
+    state.intent = intent
+    state.pending = new Set(intent.clarifications.map(question => question.id))
+    state.unsupportedConfirmed = false
+    markChanged()
+  } catch (error) {
+    state.intentError = `解析失败：${messageOf(error)}。请重试，原筛选条件仍可查看。`
+  } finally {
+    state.action = ''
+    renderIntent()
+    renderDataset()
+    renderConditions()
+  }
 }
 
 function renderConditions() {
-  byId('conditions-list').innerHTML = state.conditions.length ? state.conditions.map(rule => `
+  const labels = Object.fromEntries(Object.entries(state.metrics).map(([id, definition]) => [id, definition.label]))
+  const hasMetrics = Object.keys(labels).length > 0
+  byId('conditions-list').innerHTML = hasMetrics && state.conditions.length ? state.conditions.map(rule => `
     <div class="condition-row" data-rule="${escapeHtml(rule.id)}">
       <label class="field-control"><span>指标</span>
-        <select data-field="metric" aria-label="指标">${options(metrics, rule.metric)}</select>
+        <select data-field="metric" aria-label="指标">${options(labels, rule.metric)}</select>
       </label>
       <label class="field-control"><span>比较</span>
         <select data-field="operator" aria-label="比较运算符">${options(operatorLabels, rule.operator)}</select>
       </label>
-      <label class="field-control condition-threshold"><span>阈值 · ${escapeHtml(METRICS[rule.metric]?.unit)}</span>
+      <label class="field-control condition-threshold"><span>阈值 · ${escapeHtml(state.metrics[rule.metric]?.unit)}</span>
         <input data-field="threshold" type="number" step="any" value="${escapeHtml(rule.threshold)}" aria-label="阈值">
       </label>
       <button type="button" class="icon-button condition-remove" data-remove="${escapeHtml(rule.id)}" title="删除条件" aria-label="删除条件">×</button>
-    </div>`).join('') : '<div class="empty-state">解析一句选股意图，或手动添加条件。</div>'
+    </div>`).join('') : `<div class="empty-state">${hasMetrics ? '解析一句选股意图，或手动添加条件。' : '读取指标定义后可编辑条件。'}</div>`
   renderReadiness()
 }
 
-const messageOf = item => typeof item === 'string' ? item : item?.message ?? item?.reason ?? '条件需要修改'
+function conditionIssues(conditions) {
+  if (conditions.length > 30) return ['最多可设置 30 条筛选条件。']
+  const issues = []
+  const bounds = new Map()
+  for (const condition of conditions) {
+    const { metric, operator, threshold } = condition
+    const definition = state.metrics[metric]
+    if (!definition || !Object.hasOwn(operatorLabels, operator)) {
+      issues.push('请检查条件的指标和比较符。')
+      continue
+    }
+    if (!Number.isFinite(threshold) || threshold < (definition.min ?? -Infinity)) {
+      issues.push(`请为${definition.label}输入可用的${definition.unit}数值${definition.min === undefined ? '' : `，最小值为 ${definition.min}`}。`)
+      continue
+    }
+    const interval = bounds.get(metric) ?? {}
+    const { lower, upper } = interval
+    if (['eq', 'gt', 'gte'].includes(operator) &&
+      (!lower || threshold > lower.threshold || (threshold === lower.threshold && operator === 'gt'))) {
+      interval.lower = condition
+    }
+    if (['eq', 'lt', 'lte'].includes(operator) &&
+      (!upper || threshold < upper.threshold || (threshold === upper.threshold && operator === 'lt'))) {
+      interval.upper = condition
+    }
+    bounds.set(metric, interval)
+  }
+  for (const [metric, { lower, upper }] of bounds) {
+    if (lower && upper && (lower.threshold > upper.threshold ||
+      (lower.threshold === upper.threshold && (lower.operator === 'gt' || upper.operator === 'lt')))) {
+      issues.push(`${metricLabel(metric)} ${operatorLabels[lower.operator]} ${lower.threshold} 与 ${operatorLabels[upper.operator]} ${upper.threshold} 无法同时满足。`)
+    }
+  }
+  return issues
+}
 
 function renderReadiness() {
-  const validation = validateConditions(state.conditions)
-  const issues = [
-    ...validation.errors.map(messageOf),
-    ...validation.conflicts.map(messageOf)
-  ]
+  const issues = state.snapshot ? conditionIssues(state.conditions) : []
   const blocked = state.intent?.compliance?.blocked || state.pending.size ||
     Boolean(state.intent?.unsupported.length && !state.unsupportedConfirmed)
-  const enabled = validation.valid && state.conditions.length && !blocked
-  byId('run-screen').disabled = !enabled || !state.snapshot || state.loading
+  const editable = Boolean(state.snapshot && !isBusy())
+  const enabled = editable && !issues.length && state.conditions.length > 0 && !blocked
+  byId('intent-submit').disabled = !editable
+  byId('intent-input').readOnly = state.action === 'parse'
+  byId('intent-form').setAttribute('aria-busy', String(state.action === 'parse'))
+  byId('condition-add').disabled = !editable || state.conditions.length >= 30
+  for (const control of byId('conditions-list').querySelectorAll('select, input, button')) control.disabled = !editable
+  byId('run-screen').disabled = !enabled
+  byId('run-screen').setAttribute('aria-busy', String(state.action === 'screen'))
   byId('save-strategy').disabled = !enabled
-  byId('monitor-create').disabled = !enabled || !state.snapshot || state.loading
+  byId('monitor-create').disabled = !enabled
   const alert = byId('conditions-alert')
   alert.className = 'conditions-alert'
   let message = '满足所有条件才入选。'
@@ -209,20 +285,41 @@ function renderReadiness() {
     message = issues.join('；')
   }
   alert.textContent = message
-  return enabled ? validation.conditions : null
+  return enabled ? state.conditions : null
 }
 
-function executeScreen() {
+function preferredResultTab(result) {
+  return result.counts?.matched ? 'matched' : result.counts?.unknown ? 'unknown' : 'excluded'
+}
+
+async function executeScreen() {
   const rules = renderReadiness()
-  if (!rules || !state.snapshot) return
+  if (!rules) return
   const previous = state.screen
-  const result = runScreen(state.snapshot, rules)
-  const delta = previous?.ok && result.ok ? diffScreens(previous, result) : null
-  state.impact = delta?.baseline ? delta : null
-  state.screen = result
-  state.dirty = false
-  state.resultTab = result.counts?.matched ? 'matched' : result.counts?.unknown ? 'unknown' : 'excluded'
+  const snapshotId = state.snapshot.id
+  state.action = 'screen'
+  state.screenError = ''
+  renderDataset()
+  renderReadiness()
   renderResults()
+  try {
+    const { result, impact } = await runtime.runScreen(
+      structuredClone(rules), previous?.ok ? previous.conditions : null, snapshotId
+    )
+    if (!result.ok) throw new Error(messageOf(result.error))
+    if (result.snapshotKey !== snapshotId) throw new Error('数据快照版本已改变，请重新读取数据')
+    state.impact = impact?.baseline ? impact : null
+    state.screen = result
+    state.dirty = false
+    state.resultTab = preferredResultTab(result)
+  } catch (error) {
+    state.screenError = `运行筛选失败：${messageOf(error)}。`
+  } finally {
+    state.action = ''
+    renderDataset()
+    renderReadiness()
+    renderResults()
+  }
 }
 
 function renderResults() {
@@ -252,16 +349,19 @@ function renderResults() {
   const summary = byId('result-summary')
   const impact = byId('impact-summary')
   impact.textContent = ''
+  const running = state.action === 'screen'
+  const activity = running ? '正在运行筛选。' : state.screenError
   if (!result?.ok) {
-    summary.textContent = result?.error ? messageOf(result.error) : '等待运行筛选'
-    empty.textContent = state.datasetError || (result?.error ? '请检查数据文件后重新运行。' : '运行筛选后可查看逐股依据和原始数据口径。')
+    summary.textContent = activity || '等待运行筛选'
+    empty.textContent = state.datasetError || (state.screenError
+      ? '请重新运行筛选。' : '运行筛选后可查看逐股依据和原始数据口径。')
     return
   }
-  summary.textContent = state.dirty
+  summary.textContent = activity ? `${activity}下方仍显示上次运行结果。` : state.dirty
     ? '条件已编辑，下方仍显示上次运行结果。'
     : `${result.counts.total} 只股票 · ${result.asOf} 数据快照 · 全部条件取交集`
   const delta = state.impact
-  if (delta && !state.dirty) {
+  if (delta && !state.dirty && !activity) {
     const added = (delta.added ?? []).map(item => item.name ?? item.symbol ?? item)
     const removed = (delta.removed ?? []).map(item => item.name ?? item.symbol ?? item)
     impact.textContent = added.length || removed.length
@@ -274,11 +374,11 @@ function renderResults() {
   const rows = result.rows.filter(row => row.status === state.resultTab)
   const shownMetrics = [...new Set(result.rows[0]?.rules.map(rule => rule.condition.metric))].slice(0, 3)
   byId('result-head').innerHTML = `<tr><th scope="col"><span class="sr-only">对比选择</span></th><th scope="col">股票</th>
-    ${shownMetrics.map(metric => `<th scope="col">${escapeHtml(metrics[metric])}</th>`).join('')}
+    ${shownMetrics.map(metric => `<th scope="col">${escapeHtml(metricLabel(metric))}</th>`).join('')}
     <th scope="col">筛选依据</th><th scope="col">证据</th></tr>`
   byId('result-body').innerHTML = rows.map(row => {
     const relevant = row.rules.filter(rule => rule.status === (row.status === 'matched' ? 'pass' : row.status === 'excluded' ? 'fail' : 'unknown'))
-    const hint = relevant.map(rule => metrics[rule.condition.metric]).filter((label, index, all) => all.indexOf(label) === index).join('、')
+    const hint = [...new Set(relevant.map(rule => metricLabel(rule.condition.metric)))].join('、')
     return `<tr>
       <td><input type="checkbox" data-stock-select="${escapeHtml(row.symbol)}" aria-label="选择${escapeHtml(row.name)}进行对比"${selected.has(row.symbol) ? ' checked' : ''}></td>
       <td><button type="button" class="stock-link" data-stock="${escapeHtml(row.symbol)}">${escapeHtml(row.name)}</button>
@@ -298,7 +398,7 @@ function renderResults() {
 }
 
 function formatCondition(rule) {
-  return `${metrics[rule.metric]} ${operatorLabels[rule.operator]} ${fmt(rule.threshold)} ${METRICS[rule.metric]?.unit ?? ''}`
+  return `${metricLabel(rule.metric)} ${operatorLabels[rule.operator]} ${exact(rule.threshold)} ${state.metrics[rule.metric]?.unit ?? ''}`
 }
 
 function displaySource(evidence, source) {
@@ -316,7 +416,7 @@ function displaySource(evidence, source) {
 }
 
 function provenance(evidence, primary) {
-  const ids = evidence?.sourceIds ?? []
+  const ids = Array.isArray(evidence?.sourceIds) ? evidence.sourceIds.filter(id => typeof id === 'string') : []
   if (ids.length < 2) return displaySource(evidence, primary)
   return ids.map(id => displaySource(null, state.screen.sources?.[id])).join('<br>')
 }
@@ -327,10 +427,11 @@ function detail(stockSymbol) {
   byId('details-content').innerHTML = `
     <div class="detail-stock"><h3>${escapeHtml(row.name)} <span class="muted">${escapeHtml(row.symbol)}</span></h3>
       <p>${resultLabels[row.status]} · 数据快照 ${escapeHtml(state.screen.asOf)}</p></div>
-    ${row.rules.map(({ condition, status, reason, reasonCode, evidence, source }) => {
+    ${row.rules.map(({ condition, status, reason, reasonCode, evidence, source: directSource }) => {
+      const source = directSource ?? state.screen.sources?.[evidence?.source]
       const raw = evidence?.raw
       const rawText = raw == null ? '' : typeof raw === 'object' ? JSON.stringify(raw, null, 2) : String(raw)
-      const shown = evidence && Number.isFinite(evidence.value) ? `${fmt(evidence.value)} ${escapeHtml(evidence.unit)}` : '—'
+      const shown = evidence && Number.isFinite(evidence.value) ? `${exact(evidence.value)} ${escapeHtml(evidence.unit)}` : '—'
       const reasons = { pass: '原始字段通过条件', fail: '原始字段未达到阈值', unknown: '此条件缺少可用证据' }
       return `<section class="evidence-card">
         <div class="evidence-heading"><strong>${escapeHtml(formatCondition(condition))}</strong> ${tag({pass:'通过',fail:'未通过',unknown:'无法判定'}[status], status)}</div>
@@ -341,7 +442,7 @@ function detail(stockSymbol) {
           <div><dt>字段</dt><dd>${escapeHtml(evidence?.field ?? '—')}</dd></div>
           <div><dt>来源</dt><dd>${provenance(evidence, source)}</dd></div>
           ${source?.section ? `<div><dt>原文位置</dt><dd>${escapeHtml(source.section)}</dd></div>` : ''}
-          <div><dt>口径</dt><dd>${escapeHtml(evidence?.method ?? evidence?.definition ?? evidence?.note ?? METRICS[condition.metric]?.description ?? '—')}</dd></div>
+          <div><dt>口径</dt><dd>${escapeHtml(evidence?.method ?? evidence?.definition ?? evidence?.note ?? state.metrics[condition.metric]?.description ?? '—')}</dd></div>
           ${evidence?.availableAt ? `<div><dt>公开可用日期</dt><dd>${escapeHtml(evidence.availableAt)}</dd></div>` : ''}
         </dl>
         ${rawText ? `<details class="raw-evidence"><summary>展开原始字段与计算输入</summary><pre>${escapeHtml(rawText)}</pre></details>` : ''}
@@ -361,7 +462,7 @@ function compareStocks() {
       ${rows.map(row => `<th scope="col">${escapeHtml(row.name)} <span class="muted">${escapeHtml(row.symbol)}</span></th>`).join('')}
     </tr></thead><tbody>
       ${table('结果', rows.map(row => resultLabels[row.status]))}
-      ${ruleMetrics.map(metric => table(metrics[metric], rows.map(row => {
+      ${ruleMetrics.map(metric => table(metricLabel(metric), rows.map(row => {
         const rule = row.rules.find(item => item.condition.metric === metric && item.status !== 'unknown')
         return rule ? `${fmt(rule.evidence?.value)} ${escapeHtml(rule.evidence?.unit)}` : '无法判定'
       }))).join('')}
@@ -373,10 +474,11 @@ function renderCollections() {
   const renderCard = (item, monitor) => `<article class="collection-card">
     <div><h3>${escapeHtml(item.name)}</h3>
       <p class="muted">${escapeHtml(item.conditions.map(formatCondition).join(' · '))}</p>
+      ${monitor && state.monitorErrors.has(item.id) ? `<p class="inline-alert is-error">${escapeHtml(state.monitorErrors.get(item.id))}</p>` : ''}
       ${monitor ? `<p>${escapeHtml(item.summary ?? '等待手动检查。')}</p>` : ''}
     </div>
     <div class="action-group">
-      ${monitor ? `<button class="button button-primary" data-check="${escapeHtml(item.id)}">立即检查</button>` : ''}
+      ${monitor ? `<button class="button button-primary" data-check="${escapeHtml(item.id)}"${state.checkingMonitor ? ' disabled' : ''}>${state.checkingMonitor === item.id ? '正在检查' : '立即检查'}</button>` : ''}
       <button class="button button-secondary" data-open="${escapeHtml(item.id)}">载入条件</button>
       <button class="button button-quiet" data-delete="${escapeHtml(item.id)}">删除</button>
     </div>
@@ -393,7 +495,7 @@ function storeStrategy(monitor) {
   const key = monitor ? 'monitors' : 'saved'
   const item = {
     id: makeId(),
-    name: `${monitor ? '监控' : '策略'} · ${conditions.map(condition => metrics[condition.metric]).filter((name, index, names) => names.indexOf(name) === index).join('、')}`,
+    name: `${monitor ? '监控' : '策略'} · ${[...new Set(conditions.map(condition => metricLabel(condition.metric)))].join('、')}`,
     conditions: structuredClone(conditions)
   }
   const items = [item, ...state[key]]
@@ -403,12 +505,15 @@ function storeStrategy(monitor) {
   toast(monitor ? '已添加手动监控任务。' : '策略已保存到当前浏览器。')
 }
 
-async function checkMonitor(item, button) {
-  button.disabled = true
-  button.textContent = '正在检查'
+async function checkMonitor(item) {
+  if (isBusy()) return
+  state.checkingMonitor = item.id
+  state.monitorErrors.delete(item.id)
+  renderCollections()
+  renderDataset()
+  renderReadiness()
   try {
-    const snapshot = await fetchSnapshot(assetUrl)
-    const result = runScreen(snapshot, item.conditions)
+    const { result } = await runtime.checkMonitor(structuredClone(item.conditions))
     if (!result.ok) throw new Error(messageOf(result.error))
     const matched = Object.fromEntries(result.rows.filter(row => row.status === 'matched').map(row => [row.symbol, row.name]))
     let summary = `快照 ${result.asOf} · 入选 ${result.counts.matched}，排除 ${result.counts.excluded}，无法判定 ${result.counts.unknown}。`
@@ -425,26 +530,29 @@ async function checkMonitor(item, button) {
       ? { ...monitor, baseline: matched, asOf: result.asOf, summary } : monitor)
     if (persist('monitors', updated)) state.monitors = updated
   } catch (error) {
-    toast(`监控检查失败：${error.message}`)
+    state.monitorErrors.set(item.id, `检查失败：${messageOf(error)}。请重试。${item.summary ? '下方为上次成功结果。' : ''}`)
   } finally {
+    state.checkingMonitor = null
     renderCollections()
+    renderDataset()
+    renderReadiness()
   }
 }
 
 byId('intent-form').addEventListener('submit', event => {
   event.preventDefault()
-  applyIntent(byId('intent-input').value)
+  void applyIntent(byId('intent-input').value)
 })
 byId('intent-examples').addEventListener('click', event => {
   const value = event.target.closest('[data-intent]')?.dataset.intent
-  if (value) {
+  if (value && !isBusy()) {
     byId('intent-input').value = value
     byId('intent-input').focus()
   }
 })
 byId('intent-clarifications').addEventListener('click', event => {
   const control = event.target.closest('[data-question]')
-  if (!control) return
+  if (!control || isBusy()) return
   const question = state.intent.clarifications.find(item => item.id === control.dataset.question)
   if (!question || !state.pending.has(question.id)) return
   const choice = question.options[Number(control.dataset.choice)]
@@ -455,12 +563,13 @@ byId('intent-clarifications').addEventListener('click', event => {
   renderIntent()
 })
 byId('intent-clarifications').addEventListener('change', event => {
-  if (event.target.id === 'confirm-unsupported') {
+  if (event.target.id === 'confirm-unsupported' && !isBusy()) {
     state.unsupportedConfirmed = event.target.checked
     renderReadiness()
   }
 })
 byId('conditions-list').addEventListener('input', event => {
+  if (isBusy()) return
   const rule = state.conditions.find(item => item.id === event.target.closest('[data-rule]')?.dataset.rule)
   if (!rule) return
   const field = event.target.dataset.field
@@ -472,13 +581,14 @@ byId('conditions-list').addEventListener('input', event => {
 })
 byId('conditions-list').addEventListener('click', event => {
   const id = event.target.closest('[data-remove]')?.dataset.remove
-  if (!id) return
+  if (!id || isBusy()) return
   state.conditions = state.conditions.filter(rule => rule.id !== id)
   markChanged()
   renderConditions()
 })
 byId('condition-add').addEventListener('click', () => {
-  state.conditions.push({ id: makeId(), metric: Object.keys(METRICS)[0], operator: 'gte', threshold: '', origin: 'manual' })
+  if (!state.snapshot || isBusy() || state.conditions.length >= 30) return
+  state.conditions.push({ id: makeId(), metric: Object.keys(state.metrics)[0], operator: 'gte', threshold: '', origin: 'manual' })
   markChanged()
   renderConditions()
   byId('conditions-list').querySelector('.condition-row:last-child input')?.focus()
@@ -514,14 +624,16 @@ for (const [list, key] of [['saved-list', 'saved'], ['monitor-list', 'monitors']
     const { open, check, delete: remove } = button.dataset
     const item = state[key].find(candidate => candidate.id === (open ?? check ?? remove))
     if (!item) return
-    if (check) void checkMonitor(item, button)
+    if (check) void checkMonitor(item)
     if (remove) {
       const next = state[key].filter(candidate => candidate.id !== remove)
       if (persist(key === 'saved' ? 'strategies' : key, next)) state[key] = next
+      state.monitorErrors.delete(remove)
       renderCollections()
     }
-    if (open) {
+    if (open && !isBusy()) {
       state.intent = null
+      state.intentError = ''
       state.pending.clear()
       byId('intent-input').value = ''
       state.conditions = structuredClone(item.conditions)

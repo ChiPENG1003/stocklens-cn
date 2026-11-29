@@ -62,7 +62,7 @@
               <button type="button" class="chip" data-intent="市盈率高于30倍，市盈率低于20倍">检查条件冲突</button>
             </div>
             <div class="intent-actions">
-              <button id="intent-submit" type="submit" class="button button-primary">解析意图 <span aria-hidden="true">→</span></button>
+              <button id="intent-submit" type="submit" class="button button-primary" disabled>解析意图 <span aria-hidden="true">→</span></button>
               <span class="intent-hint">确认条件后再运行筛选</span>
             </div>
           </form>
@@ -76,15 +76,15 @@
               <span class="section-icon rule-icon" aria-hidden="true"><i></i><i></i><i></i></span>
               <h2 id="conditions-title">筛选条件</h2>
             </div>
-            <button id="condition-add" type="button" class="button button-quiet compact">＋ 添加条件</button>
+            <button id="condition-add" type="button" class="button button-quiet compact" disabled>＋ 添加条件</button>
           </div>
           <div id="conditions-list" class="conditions-list"></div>
           <div id="conditions-alert" class="conditions-alert" role="status"></div>
           <div class="rule-actions">
             <div class="action-group">
-              <button id="run-screen" type="button" class="button button-primary"><span aria-hidden="true">▶</span> 运行筛选</button>
-              <button id="save-strategy" type="button" class="button button-secondary">保存策略</button>
-              <button id="monitor-create" type="button" class="button button-quiet">转为监控</button>
+              <button id="run-screen" type="button" class="button button-primary" disabled><span aria-hidden="true">▶</span> 运行筛选</button>
+              <button id="save-strategy" type="button" class="button button-secondary" disabled>保存策略</button>
+              <button id="monitor-create" type="button" class="button button-quiet" disabled>转为监控</button>
             </div>
           </div>
         </section>
@@ -155,6 +155,6 @@
     <div id="compare-content" class="dialog-content"></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=python-1"></script>
 </body>
 </html>

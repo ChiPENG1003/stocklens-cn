@@ -6,15 +6,26 @@
 
 ## 本地启动
 
-需要 Node.js 22 或更新版本。在仓库根目录执行以下命令，无需安装第三方依赖或配置 API Key。
+在仓库根目录运行以下命令。服务使用 Python 3.11+ 标准库，无需安装第三方软件包或配置 API Key。
 
 ```sh
-npm start
-npm test
-npm run build
+python3 -m stocklens.server
 ```
 
-`npm start` 启动本地 HTTP 服务，默认地址为 <http://127.0.0.1:4173/>，可选用环境变量 `PORT` 修改端口。`npm test` 执行 Node 测试，`npm run build` 生成可部署到静态站点的 `dist/`。应用无必需环境变量，行情与财务数据来自 `data/snapshot.json`。
+打开 <http://127.0.0.1:4173/>。可用 `HOST` 和 `PORT` 修改监听地址和端口。网页通过同源 `POST /api/workbench` 调用 Python 服务。请求体包括操作 `method` 和参数 `payload`，例如 `{"method":"parseIntent","payload":{"text":"市盈率低于20倍"}}`。
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/build.py
+```
+
+第一条命令运行 Python 回归测试，第二条将静态发布文件写入 `dist/`。如从 GitHub 仓库分支根目录发布，使用 `python3 scripts/build.py --bootstrap-only` 更新版本化快照的首页示例 `data/bootstrap.json`。
+
+## 运行架构
+
+同一份 [Python 工作台](stocklens/workbench.py) 处理中文意图、规则校验、筛选、证据解释和名单差异。本地以 Python WSGI 方式运行。GitHub Pages 以静态文件交付，进入网页先显示 Python 构建时生成的示例，再在浏览器 Web Worker 中预热 Pyodide 0.29.3。意图解析和筛选由 Worker 内的 Python 执行，首次加载运行时需要访问 jsDelivr。JavaScript 负责表单、结果渲染、对比和浏览器本地保存。
+
+两种方式都从 `data/snapshot.json` 载入行情与财务数据，筛选复用已验证的快照与分类模型。已载入的快照包含用于比较策略变更的内容指纹。原始意图在公开网页的浏览器中处理。本地 WSGI 模式把意图发送给你启动的同源 Python 服务。
 
 ## 操作流程
 
@@ -34,7 +45,7 @@ npm run build
 
 演示使用限定股票池的公开历史数据。数据卡显示快照日期，详情区区分行情时点、财报截至日与披露日期。筛选以快照日为核验基准，默认要求行情时点与快照相同，财报期末距快照最多 183 个日历日且届时已披露。若数据提供明确的时效上限，则使用该字段的上限。财报同比使用上年同期，估值和走势按各字段注明的定义与样本窗口计算。收集方法、公式、股票池与出处见 [数据来源及口径](data/SOURCES.md)。
 
-扶摇接口需要签发 API Key。本次工作环境缺少可调用的扶摇凭据及 iFinD 授权，因此演示使用可追溯的公开来源，数据页会标示来源与模式。参考 [扶摇快速开始](https://fuyao.aicubes.cn/docs/quickstart/) 和 [iFinD MCP](https://mcp.51ifind.com/)。
+扶摇接口需要签发 API Key。本次工作环境缺少可调用的扶摇凭据及 iFinD 授权，因此演示使用可追溯的公开来源，数据页会标示来源与模式。部分公开行情的再发布权限仍待确认。[扶摇快速开始](https://fuyao.aicubes.cn/docs/quickstart/) · [iFinD MCP](https://mcp.51ifind.com/) · [数据来源及口径](data/SOURCES.md)。
 
 ## 当前边界
 
