@@ -1,0 +1,3567 @@
+{
+  "schemaVersion": 1,
+  "id": "a-share-2026-11-27",
+  "name": "A 股样本观察快照",
+  "asOf": "2026-11-27",
+  "capturedAt": "2026-11-29",
+  "timezone": "Asia/Shanghai",
+  "mode": "historical",
+  "status": "ok",
+  "provider": "公开披露与历史行情观察",
+  "universe": "自选沪深 A 股样本（12 只）",
+  "description": "交易日收盘与当时可得的 2026 年第三季度财务数据。适用于演示和历史复核。",
+  "scope": {
+    "market": "沪深 A 股",
+    "method": "跨行业便利样本",
+    "stockCount": 12,
+    "isMarketWide": false
+  },
+  "notes": [
+    "财务增长采用 2026 年 1–9 月累计同比，财务口径遵循公司公告。",
+    "市场指标为收盘快照，价格统计使用不复权日线。",
+    "P/E 和 P/B 为档案口径计算，按 A 股收盘价给所有普通股定价，股数以三季报期末为基准。"
+  ],
+  "sources": {
+    "600941-shares": {
+      "provider": "香港交易所披露易",
+      "title": "中国移动 2026 年 9 月证券变动月报表",
+      "section": "第2页 · 月底 A 股和港股已发行普通股数",
+      "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1007/2026100700796.pdf",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-07"
+    },
+    "600519-quarter": {
+      "provider": "巨潮资讯",
+      "title": "贵州茅台 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-31"
+    },
+    "600519-annual": {
+      "provider": "巨潮资讯",
+      "title": "贵州茅台 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114741.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-04-17"
+    },
+    "600519-market": {
+      "provider": "Stock Analysis",
+      "title": "贵州茅台 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/600519/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600519-market-crosscheck": {
+      "provider": "老财富",
+      "title": "贵州茅台 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/600519/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600036-quarter": {
+      "provider": "巨潮资讯",
+      "title": "招商银行 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649239.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-31"
+    },
+    "600036-annual": {
+      "provider": "巨潮资讯",
+      "title": "招商银行 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225048517.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-28"
+    },
+    "600036-market": {
+      "provider": "Stock Analysis",
+      "title": "招商银行 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/600036/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601398-quarter": {
+      "provider": "巨潮资讯",
+      "title": "工商银行 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225648464.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-31"
+    },
+    "601398-annual": {
+      "provider": "巨潮资讯",
+      "title": "工商银行 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225047240.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-28"
+    },
+    "601398-market": {
+      "provider": "Stock Analysis",
+      "title": "工商银行 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/601398/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601318-quarter": {
+      "provider": "巨潮资讯",
+      "title": "中国平安 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-29/1225637017.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-29"
+    },
+    "601318-annual": {
+      "provider": "巨潮资讯",
+      "title": "中国平安 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225038326.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-27"
+    },
+    "601318-market": {
+      "provider": "Stock Analysis",
+      "title": "中国平安 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/601318/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601318-market-crosscheck": {
+      "provider": "老财富",
+      "title": "中国平安 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/601318/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "000333-quarter": {
+      "provider": "巨潮资讯",
+      "title": "美的集团 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225645132.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-30"
+    },
+    "000333-annual": {
+      "provider": "深圳证券交易所",
+      "title": "美的集团 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-03-31/70e81c5f-97d4-4c87-8e4b-fcc5a3bcd361.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-31"
+    },
+    "000333-market": {
+      "provider": "Stock Analysis",
+      "title": "美的集团 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/she/000333/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "000651-quarter": {
+      "provider": "深圳证券交易所",
+      "title": "格力电器 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://disc.static.szse.cn/disc/disk03/finalpage/2026-10-27/9dc1da0a-81af-418e-841f-bf7d9b3603d7.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-27"
+    },
+    "000651-annual": {
+      "provider": "深圳证券交易所",
+      "title": "格力电器 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-04-29/6a4d5a07-1358-4f92-a80f-a0b8af7afffc.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-04-29"
+    },
+    "000651-market": {
+      "provider": "Stock Analysis",
+      "title": "格力电器 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/she/000651/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "000651-market-crosscheck": {
+      "provider": "老财富",
+      "title": "格力电器 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/000651/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "002594-quarter": {
+      "provider": "巨潮资讯",
+      "title": "比亚迪 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225641442.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-30"
+    },
+    "002594-annual": {
+      "provider": "巨潮资讯",
+      "title": "比亚迪 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225045351.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-28"
+    },
+    "002594-market": {
+      "provider": "Stock Analysis",
+      "title": "比亚迪 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/she/002594/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "002594-market-crosscheck": {
+      "provider": "老财富",
+      "title": "比亚迪 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/002594/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "300750-quarter": {
+      "provider": "深圳证券交易所",
+      "title": "宁德时代 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-10-21/0b788700-eb1b-45d1-a7a9-c6e5646b386b.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-21"
+    },
+    "300750-annual": {
+      "provider": "巨潮资讯",
+      "title": "宁德时代 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-09/1225002666.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-09"
+    },
+    "300750-market": {
+      "provider": "Stock Analysis",
+      "title": "宁德时代 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/she/300750/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "300750-market-crosscheck": {
+      "provider": "老财富",
+      "title": "宁德时代 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/300750/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600941-quarter": {
+      "provider": "巨潮资讯",
+      "title": "中国移动 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-21/1225613028.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-21"
+    },
+    "600941-annual": {
+      "provider": "巨潮资讯",
+      "title": "中国移动 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225036280.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-27"
+    },
+    "600941-market": {
+      "provider": "Stock Analysis",
+      "title": "中国移动 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/600941/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600900-quarter": {
+      "provider": "巨潮资讯",
+      "title": "长江电力 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225648852.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-31"
+    },
+    "600900-annual": {
+      "provider": "巨潮资讯",
+      "title": "长江电力 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225262036.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-04-30"
+    },
+    "600900-market": {
+      "provider": "Stock Analysis",
+      "title": "长江电力 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/600900/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600900-market-crosscheck": {
+      "provider": "老财富",
+      "title": "长江电力 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/600900/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601012-quarter": {
+      "provider": "巨潮资讯",
+      "title": "隆基绿能 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225647875.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-31"
+    },
+    "601012-annual": {
+      "provider": "巨潮资讯",
+      "title": "隆基绿能 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225251647.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-04-29"
+    },
+    "601012-market": {
+      "provider": "Stock Analysis",
+      "title": "隆基绿能 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/601012/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600276-quarter": {
+      "provider": "巨潮资讯",
+      "title": "恒瑞医药 2026 年第三季度报告",
+      "section": "主要会计数据和财务指标、合并财务报表",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-28/1225629197.PDF",
+      "asOf": "2026-09-30",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-10-28"
+    },
+    "600276-annual": {
+      "provider": "巨潮资讯",
+      "title": "恒瑞医药 2025 年年度报告或摘要",
+      "section": "2025 年归属于母公司股东的净利润",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-26/1225032585.PDF",
+      "asOf": "2025-12-31",
+      "retrievedAt": "2026-11-29",
+      "status": "ok",
+      "availableAt": "2026-03-26"
+    },
+    "600276-market": {
+      "provider": "Stock Analysis",
+      "title": "恒瑞医药 历史日线",
+      "section": "Historical Data · 2026-10-30 至 2026-11-27 · Close、High、Low（可调整页面日期区间）",
+      "url": "https://stockanalysis.com/quote/sha/600276/history/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600276-market-crosscheck": {
+      "provider": "老财富",
+      "title": "恒瑞医药 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://www.laocaifu.com/stock/600276/lishi/",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600036-market-crosscheck": {
+      "provider": "Investing.com",
+      "title": "招商银行 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://cn.investing.com/equities/merchants-bank-historical-data",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601398-market-crosscheck": {
+      "provider": "Investing.com",
+      "title": "工商银行 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://cn.investing.com/equities/icbc-ss-historical-data",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "000333-market-crosscheck": {
+      "provider": "Investing.com",
+      "title": "美的集团 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://cn.investing.com/equities/midea-group-a-historical-data",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "600941-market-crosscheck": {
+      "provider": "Investing.com",
+      "title": "中国移动 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://cn.investing.com/equities/china-mobile-ltd-historical-data",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    },
+    "601012-market-crosscheck": {
+      "provider": "Investing.com",
+      "title": "隆基绿能 历史行情（交叉核对）",
+      "section": "历史行情 · 2026-10-30 至 2026-11-27 · 收盘、最高、最低",
+      "url": "https://cn.investing.com/equities/longi-silicon-historical-data",
+      "asOf": "2026-11-27",
+      "retrievedAt": "2026-11-29",
+      "status": "ok"
+    }
+  },
+  "stocks": [
+    {
+      "symbol": "600519.SH",
+      "code": "600519",
+      "name": "贵州茅台",
+      "industry": "白酒",
+      "market": "上交所",
+      "dualListed": false,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 1.96,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600519-quarter",
+          "sourceIds": [
+            "600519-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 130970743649.04,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": 1.96,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -0.25,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600519-quarter",
+          "sourceIds": [
+            "600519-quarter"
+          ],
+          "field": "第1页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 64467425981.95,
+            "reportedPriorProfit": 64626746712.18,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -0.25,
+            "comparableValuesPage": "第9页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 24.47,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600519-quarter",
+          "sourceIds": [
+            "600519-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 24.47,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 22.40206214,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck",
+            "600519-quarter",
+            "600519-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 1472.36,
+            "shares": 1250081601,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 1250081601,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 1840570146048.3599,
+            "profit2025Cny": 82320067101.68,
+            "profit9m2026Cny": 64467425981.95,
+            "profit9m2025Cny": 64626746712.18,
+            "ttmProfitCny": 82160746371.45,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-04-17",
+            "quarterFiledAt": "2026-10-31",
+            "comparableValuesPage": "第9页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 6.78664445,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck",
+            "600519-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 1472.36,
+            "shares": 1250081601,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 1250081601,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 271204740541.63,
+            "reportedParentEquity": 271204740541.63,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 18405.70146048,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck",
+            "600519-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 1472.36,
+            "shares": 1250081601,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 1250081601,
+            "shareCapitalUnit": "元",
+            "dualListed": false
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.68798814,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.058876856615182,
+            "sumSquaredDailyReturn": 0.00558700170774794,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 5.76918933,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 1392.05,
+            "endCloseCny": 1472.36,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 2.36062598,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.472125195683301,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 1472.36,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600519-market",
+          "sourceIds": [
+            "600519-market",
+            "600519-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 1472.36
+          }
+        }
+      }
+    },
+    {
+      "symbol": "600036.SH",
+      "code": "600036",
+      "name": "招商银行",
+      "industry": "银行",
+      "market": "上交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 5.34,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600036-quarter",
+          "sourceIds": [
+            "600036-quarter"
+          ],
+          "field": "第2页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 264852,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": 5.34,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": 2.38,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600036-quarter",
+          "sourceIds": [
+            "600036-quarter"
+          ],
+          "field": "第2页 · 归属于母公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 116476,
+            "reportedPriorProfit": 113772,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": 2.38,
+            "comparableValuesPage": "PDF第17页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": null,
+          "unit": "%",
+          "status": "missing",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600036-quarter",
+          "sourceIds": [
+            "600036-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 13.49,
+            "annualized": true,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          },
+          "reason": "招行仅披露年化 13.49%，与快照采用的非年化 1–9 月加权 ROE 口径不同。"
+        },
+        "peTtm": {
+          "value": 7.02402198,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck",
+            "600036-quarter",
+            "600036-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 42.58,
+            "shares": 25220000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第14页",
+            "reportedShareCapital": 25220,
+            "shareCapitalUnit": "百万元",
+            "marketCapCny": 1073867600000,
+            "profit2025Cny": 150181000000,
+            "profit9m2026Cny": 116476000000,
+            "profit9m2025Cny": 113772000000,
+            "ttmProfitCny": 152885000000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-28",
+            "quarterFiledAt": "2026-10-31",
+            "comparableValuesPage": "PDF第17页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 0.77704666,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck",
+            "600036-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 42.58,
+            "shares": 25220000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第14页",
+            "reportedShareCapital": 25220,
+            "shareCapitalUnit": "百万元",
+            "parentEquityCny": 1381986000000,
+            "reportedParentEquity": 1381986,
+            "reportedCurrencyUnit": "百万元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 10738.676,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck",
+            "600036-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 42.58,
+            "shares": 25220000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第14页",
+            "reportedShareCapital": 25220,
+            "shareCapitalUnit": "百万元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 0.91817415,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": -0.0217094007502018,
+            "sumSquaredDailyReturn": 0.00162534808253867,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": -2.22732491,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 43.55,
+            "endCloseCny": 42.58,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 1.93681297,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.387362594444453,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 42.58,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600036-market",
+          "sourceIds": [
+            "600036-market",
+            "600036-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 42.58
+          }
+        }
+      }
+    },
+    {
+      "symbol": "601398.SH",
+      "code": "601398",
+      "name": "工商银行",
+      "industry": "银行",
+      "market": "上交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 8.74,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601398-quarter",
+          "sourceIds": [
+            "601398-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 695947,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": 8.74,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": 5.83,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601398-quarter",
+          "sourceIds": [
+            "601398-quarter"
+          ],
+          "field": "第1页 · 归属于母公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 285640,
+            "reportedPriorProfit": 269908,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": 5.83,
+            "comparableValuesPage": "PDF第10页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": null,
+          "unit": "%",
+          "status": "missing",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601398-quarter",
+          "sourceIds": [
+            "601398-quarter"
+          ],
+          "field": "第1页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 9.33,
+            "annualized": true,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          },
+          "reason": "工行仅披露年化 9.33%，与快照采用的非年化 1–9 月加权 ROE 口径不同。"
+        },
+        "peTtm": {
+          "value": 8.43964178,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck",
+            "601398-quarter",
+            "601398-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 9.1,
+            "shares": 356407000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第9页",
+            "reportedShareCapital": 356407,
+            "shareCapitalUnit": "百万元",
+            "marketCapCny": 3243303700000,
+            "profit2025Cny": 368562000000,
+            "profit9m2026Cny": 285640000000,
+            "profit9m2025Cny": 269908000000,
+            "ttmProfitCny": 384294000000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-28",
+            "quarterFiledAt": "2026-10-31",
+            "comparableValuesPage": "PDF第10页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 0.74205046,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck",
+            "601398-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 9.1,
+            "shares": 356407000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第9页",
+            "reportedShareCapital": 356407,
+            "shareCapitalUnit": "百万元",
+            "parentEquityCny": 4370732000000,
+            "reportedParentEquity": 4370732,
+            "reportedCurrencyUnit": "百万元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 32433.037,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck",
+            "601398-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 9.1,
+            "shares": 356407000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第9页",
+            "reportedShareCapital": 356407,
+            "shareCapitalUnit": "百万元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.53237622,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.0414829381630892,
+            "sumSquaredDailyReturn": 0.00454757776316086,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 4,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 8.75,
+            "endCloseCny": 9.1,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 2.68055704,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.536111407701787,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 9.1,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601398-market",
+          "sourceIds": [
+            "601398-market",
+            "601398-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 9.1
+          }
+        }
+      }
+    },
+    {
+      "symbol": "601318.SH",
+      "code": "601318",
+      "name": "中国平安",
+      "industry": "保险",
+      "market": "上交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": -12.6,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-29",
+          "maxAgeDays": 183,
+          "source": "601318-quarter",
+          "sourceIds": [
+            "601318-quarter"
+          ],
+          "field": "第2页（PDF第4页） · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 728134,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": -12.6,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -27.3,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-29",
+          "maxAgeDays": 183,
+          "source": "601318-quarter",
+          "sourceIds": [
+            "601318-quarter"
+          ],
+          "field": "第2页（PDF第4页） · 归属于母公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 96645,
+            "reportedPriorProfit": 132856,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": -27.3,
+            "comparableValuesPage": "PDF第24页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 9.4,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-29",
+          "maxAgeDays": 183,
+          "source": "601318-quarter",
+          "sourceIds": [
+            "601318-quarter"
+          ],
+          "field": "第2页（PDF第4页） · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 9.4,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 10.10603021,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck",
+            "601318-quarter",
+            "601318-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 55.01,
+            "shares": 18108000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第22页",
+            "reportedShareCapital": 18108,
+            "shareCapitalUnit": "百万元",
+            "marketCapCny": 996121080000,
+            "profit2025Cny": 134778000000,
+            "profit9m2026Cny": 96645000000,
+            "profit9m2025Cny": 132856000000,
+            "ttmProfitCny": 98567000000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-27",
+            "quarterFiledAt": "2026-10-29",
+            "comparableValuesPage": "PDF第24页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 0.95380459,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck",
+            "601318-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 55.01,
+            "shares": 18108000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第22页",
+            "reportedShareCapital": 18108,
+            "shareCapitalUnit": "百万元",
+            "parentEquityCny": 1044366000000,
+            "reportedParentEquity": 1044366,
+            "reportedCurrencyUnit": "百万元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页（PDF第4页）",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 9961.2108,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck",
+            "601318-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 55.01,
+            "shares": 18108000000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第22页",
+            "reportedShareCapital": 18108,
+            "shareCapitalUnit": "百万元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.31605881,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.042693811900904,
+            "sumSquaredDailyReturn": 0.0033819585923114,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 4.18560606,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 52.8,
+            "endCloseCny": 55.01,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 1.92508899,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.385017797158911,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 55.01,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601318-market",
+          "sourceIds": [
+            "601318-market",
+            "601318-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 55.01
+          }
+        }
+      }
+    },
+    {
+      "symbol": "000333.SZ",
+      "code": "000333",
+      "name": "美的集团",
+      "industry": "家电",
+      "market": "深交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 1.19,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "000333-quarter",
+          "sourceIds": [
+            "000333-quarter"
+          ],
+          "field": "第2页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 367364936,
+            "reportedCurrencyUnit": "千元",
+            "reportedGrowthPct": 1.19,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": 9.27,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "000333-quarter",
+          "sourceIds": [
+            "000333-quarter"
+          ],
+          "field": "第2页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 41393371,
+            "reportedPriorProfit": 37883383,
+            "reportedCurrencyUnit": "千元",
+            "reportedGrowthPct": 9.27,
+            "comparableValuesPage": "第8页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 18.06,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "000333-quarter",
+          "sourceIds": [
+            "000333-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 18.06,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 14.95103987,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck",
+            "000333-quarter",
+            "000333-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 92.99,
+            "shares": 7629934000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 7629934,
+            "shareCapitalUnit": "千元",
+            "marketCapCny": 709507562660,
+            "profit2025Cny": 43945411000,
+            "profit9m2026Cny": 41393371000,
+            "profit9m2025Cny": 37883383000,
+            "ttmProfitCny": 47455399000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-31",
+            "quarterFiledAt": "2026-10-30",
+            "comparableValuesPage": "第8页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 3.17425813,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck",
+            "000333-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 92.99,
+            "shares": 7629934000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 7629934,
+            "shareCapitalUnit": "千元",
+            "parentEquityCny": 223519176000,
+            "reportedParentEquity": 223519176,
+            "reportedCurrencyUnit": "千元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 7095.0756266,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck",
+            "000333-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 92.99,
+            "shares": 7629934000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第7页",
+            "reportedShareCapital": 7629934,
+            "shareCapitalUnit": "千元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.27484648,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.0434151154381685,
+            "sumSquaredDailyReturn": 0.00318218734048088,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 4.27225835,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 89.18,
+            "endCloseCny": 92.99,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 2.40137971,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.480275941795935,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0.01,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 92.99,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000333-market",
+          "sourceIds": [
+            "000333-market",
+            "000333-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 92.99
+          }
+        }
+      }
+    },
+    {
+      "symbol": "000651.SZ",
+      "code": "000651",
+      "name": "格力电器",
+      "industry": "家电",
+      "market": "深交所",
+      "dualListed": false,
+      "metrics": {
+        "revenueGrowth": {
+          "value": -8.1,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-27",
+          "maxAgeDays": 183,
+          "source": "000651-quarter",
+          "sourceIds": [
+            "000651-quarter"
+          ],
+          "field": "第2页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 126075079046.57,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -8.1,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -19.51,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-27",
+          "maxAgeDays": 183,
+          "source": "000651-quarter",
+          "sourceIds": [
+            "000651-quarter"
+          ],
+          "field": "第2页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 17273815437.66,
+            "reportedPriorProfit": 21461336806.54,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -19.51,
+            "comparableValuesPage": "第7页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 11.43,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-27",
+          "maxAgeDays": 183,
+          "source": "000651-quarter",
+          "sourceIds": [
+            "000651-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 11.43,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 9.08754003,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck",
+            "000651-quarter",
+            "000651-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 40.26,
+            "shares": 5601405741,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第6页",
+            "reportedShareCapital": 5601405741,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 225512595132.66,
+            "profit2025Cny": 29003103411.66,
+            "profit9m2026Cny": 17273815437.66,
+            "profit9m2025Cny": 21461336806.54,
+            "ttmProfitCny": 24815582042.78,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-04-29",
+            "quarterFiledAt": "2026-10-27",
+            "comparableValuesPage": "第7页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 1.4985681,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck",
+            "000651-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 40.26,
+            "shares": 5601405741,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第6页",
+            "reportedShareCapital": 5601405741,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 150485383832.22,
+            "reportedParentEquity": 150485383832.22,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 2255.12595133,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck",
+            "000651-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 40.26,
+            "shares": 5601405741,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第6页",
+            "reportedShareCapital": 5601405741,
+            "shareCapitalUnit": "元",
+            "dualListed": false
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 0.94714167,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.0458562129338801,
+            "sumSquaredDailyReturn": 0.00180958655480686,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 4.59859704,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 38.49,
+            "endCloseCny": 40.26,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 1.81896755,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.363793510810843,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 40.26,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "000651-market",
+          "sourceIds": [
+            "000651-market",
+            "000651-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 40.26
+          }
+        }
+      }
+    },
+    {
+      "symbol": "002594.SZ",
+      "code": "002594",
+      "name": "比亚迪",
+      "industry": "汽车",
+      "market": "深交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 0.01,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "002594-quarter",
+          "sourceIds": [
+            "002594-quarter"
+          ],
+          "field": "第2页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 566303672000,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": 0.01,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -4.24,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "002594-quarter",
+          "sourceIds": [
+            "002594-quarter"
+          ],
+          "field": "第2页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 22344978000,
+            "reportedPriorProfit": 23333173000,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -4.24,
+            "comparableValuesPage": "第9页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 8.72,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-30",
+          "maxAgeDays": 183,
+          "source": "002594-quarter",
+          "sourceIds": [
+            "002594-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 8.72,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 21.94353893,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck",
+            "002594-quarter",
+            "002594-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 76.13,
+            "shares": 9117198000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 9117198000,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 694092283740,
+            "profit2025Cny": 32619022000,
+            "profit9m2026Cny": 22344978000,
+            "profit9m2025Cny": 23333173000,
+            "ttmProfitCny": 31630827000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-28",
+            "quarterFiledAt": "2026-10-30",
+            "comparableValuesPage": "第9页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 2.60884459,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck",
+            "002594-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 76.13,
+            "shares": 9117198000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 9117198000,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 266053519000,
+            "reportedParentEquity": 266053519000,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 6940.9228374,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck",
+            "002594-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 76.13,
+            "shares": 9117198000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 9117198000,
+            "shareCapitalUnit": "元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.68135624,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": -0.0671998938533958,
+            "sumSquaredDailyReturn": 0.00559701302869272,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": -6.76056338,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 81.65,
+            "endCloseCny": 76.13,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": null,
+          "unit": "%",
+          "status": "conflict",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.476234398741306,
+            "maxHighCrossCheckDifferenceCny": 2.12,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01,
+            "disagreements": [
+              {
+                "tradeDate": "2026-11-27",
+                "field": "High / 最高",
+                "stockAnalysis": 78.34,
+                "publicCrossCheck": 76.22
+              }
+            ]
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。",
+          "reason": "2026-11-27 的High / 最高在 Stock Analysis 与老财富之间相差超过 0.01 元，振幅暂无法可靠判定。"
+        },
+        "close": {
+          "value": 76.13,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "002594-market",
+          "sourceIds": [
+            "002594-market",
+            "002594-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 76.13
+          }
+        }
+      }
+    },
+    {
+      "symbol": "300750.SZ",
+      "code": "300750",
+      "name": "宁德时代",
+      "industry": "电池",
+      "market": "深交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 56.19,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "300750-quarter",
+          "sourceIds": [
+            "300750-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 442137424,
+            "reportedCurrencyUnit": "千元",
+            "reportedGrowthPct": 56.19,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": 31.6,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "300750-quarter",
+          "sourceIds": [
+            "300750-quarter"
+          ],
+          "field": "第1页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 64530063,
+            "reportedPriorProfit": 49034109,
+            "reportedCurrencyUnit": "千元",
+            "reportedGrowthPct": 31.6,
+            "comparableValuesPage": "第10页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 17.64,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "300750-quarter",
+          "sourceIds": [
+            "300750-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 17.64,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 11.39120283,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck",
+            "300750-quarter",
+            "300750-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 215.89,
+            "shares": 4627250000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 4627250,
+            "shareCapitalUnit": "千元",
+            "marketCapCny": 998977002499.9999,
+            "profit2025Cny": 72201282000,
+            "profit9m2026Cny": 64530063000,
+            "profit9m2025Cny": 49034109000,
+            "ttmProfitCny": 87697236000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-09",
+            "quarterFiledAt": "2026-10-21",
+            "comparableValuesPage": "第10页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 2.58212998,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck",
+            "300750-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 215.89,
+            "shares": 4627250000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 4627250,
+            "shareCapitalUnit": "千元",
+            "parentEquityCny": 386880990000,
+            "reportedParentEquity": 386880990,
+            "reportedCurrencyUnit": "千元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 9989.770025,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck",
+            "300750-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 215.89,
+            "shares": 4627250000,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 4627250,
+            "shareCapitalUnit": "千元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 3.22366677,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": -0.0658097829426219,
+            "sumSquaredDailyReturn": 0.0199613985328693,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": -7.31152327,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 232.92,
+            "endCloseCny": 215.89,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": null,
+          "unit": "%",
+          "status": "conflict",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.82113047178206,
+            "maxHighCrossCheckDifferenceCny": 0.04,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01,
+            "disagreements": [
+              {
+                "tradeDate": "2026-11-27",
+                "field": "High / 最高",
+                "stockAnalysis": 217.83,
+                "publicCrossCheck": 217.87
+              }
+            ]
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。",
+          "reason": "2026-11-27 的High / 最高在 Stock Analysis 与老财富之间相差超过 0.01 元，振幅暂无法可靠判定。"
+        },
+        "close": {
+          "value": 215.89,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "300750-market",
+          "sourceIds": [
+            "300750-market",
+            "300750-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 215.89
+          }
+        }
+      }
+    },
+    {
+      "symbol": "600941.SH",
+      "code": "600941",
+      "name": "中国移动",
+      "industry": "通信运营",
+      "market": "上交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": -1.8,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "600941-quarter",
+          "sourceIds": [
+            "600941-quarter"
+          ],
+          "field": "第1页（PDF第2页） · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 7803,
+            "reportedCurrencyUnit": "亿元",
+            "reportedGrowthPct": -1.8,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -7.9,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "600941-quarter",
+          "sourceIds": [
+            "600941-quarter"
+          ],
+          "field": "第1页（PDF第2页） · 归属于母公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 106198,
+            "reportedPriorProfit": 115353,
+            "reportedCurrencyUnit": "百万元",
+            "reportedGrowthPct": -7.9,
+            "comparableValuesPage": "PDF第9页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 7.5,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-21",
+          "maxAgeDays": 183,
+          "source": "600941-quarter",
+          "sourceIds": [
+            "600941-quarter"
+          ],
+          "field": "PDF第3页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 7.5,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 17.88885011,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck",
+            "600941-quarter",
+            "600941-shares",
+            "600941-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 105.49,
+            "shares": 21695890446,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第2页（港交所月报）",
+            "sharesA": 902767867,
+            "sharesH": 20793122579,
+            "marketCapCny": 2288699483148.54,
+            "profit2025Cny": 137095000000,
+            "profit9m2026Cny": 106198000000,
+            "profit9m2025Cny": 115353000000,
+            "ttmProfitCny": 127940000000,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-27",
+            "quarterFiledAt": "2026-10-21",
+            "comparableValuesPage": "PDF第9页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 1.63948129,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck",
+            "600941-quarter",
+            "600941-shares"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 105.49,
+            "shares": 21695890446,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第2页（港交所月报）",
+            "sharesA": 902767867,
+            "sharesH": 20793122579,
+            "parentEquityCny": 1395990000000,
+            "reportedParentEquity": 1395990,
+            "reportedCurrencyUnit": "百万元",
+            "reportingDate": "2026-09-30",
+            "page": "PDF第8页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 22886.99483149,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck",
+            "600941-quarter",
+            "600941-shares"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 105.49,
+            "shares": 21695890446,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "PDF第2页（港交所月报）",
+            "sharesA": 902767867,
+            "sharesH": 20793122579,
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.86284103,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.0356925639164383,
+            "sumSquaredDailyReturn": 0.00665703368878508,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 3.28992461,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 102.13,
+            "endCloseCny": 105.49,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 2.58333458,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.516666916647707,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 105.49,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600941-market",
+          "sourceIds": [
+            "600941-market",
+            "600941-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 105.49
+          }
+        }
+      }
+    },
+    {
+      "symbol": "600900.SH",
+      "code": "600900",
+      "name": "长江电力",
+      "industry": "公用事业",
+      "market": "上交所",
+      "dualListed": false,
+      "metrics": {
+        "revenueGrowth": {
+          "value": -4.08,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600900-quarter",
+          "sourceIds": [
+            "600900-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 63056214868.25,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -4.08,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": -6.56,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600900-quarter",
+          "sourceIds": [
+            "600900-quarter"
+          ],
+          "field": "第1页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 26343828523.43,
+            "reportedPriorProfit": 28192874494.95,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -6.56,
+            "comparableValuesPage": "第10页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 11.66,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "600900-quarter",
+          "sourceIds": [
+            "600900-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 11.66,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 23.39386589,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck",
+            "600900-quarter",
+            "600900-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 31.22,
+            "shares": 24468217716,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 24468217716,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 763897757093.52,
+            "profit2025Cny": 34502809176.39,
+            "profit9m2026Cny": 26343828523.43,
+            "profit9m2025Cny": 28192874494.95,
+            "ttmProfitCny": 32653763204.87,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-04-30",
+            "quarterFiledAt": "2026-10-31",
+            "comparableValuesPage": "第10页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 3.34466841,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck",
+            "600900-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 31.22,
+            "shares": 24468217716,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 24468217716,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 228392672302.87,
+            "reportedParentEquity": 228392672302.87,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 7638.97757094,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck",
+            "600900-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 31.22,
+            "shares": 24468217716,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 24468217716,
+            "shareCapitalUnit": "元",
+            "dualListed": false
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.16885976,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.0499178044129687,
+            "sumSquaredDailyReturn": 0.00272043233167467,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 4.97646268,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 29.74,
+            "endCloseCny": 31.22,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 1.97659855,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.395319709065529,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 31.22,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600900-market",
+          "sourceIds": [
+            "600900-market",
+            "600900-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 31.22
+          }
+        }
+      }
+    },
+    {
+      "symbol": "601012.SH",
+      "code": "601012",
+      "name": "隆基绿能",
+      "industry": "光伏",
+      "market": "上交所",
+      "dualListed": false,
+      "metrics": {
+        "revenueGrowth": {
+          "value": -13.85,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601012-quarter",
+          "sourceIds": [
+            "601012-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 43864357778.38,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": -13.85,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": null,
+          "unit": "%",
+          "status": "missing",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601012-quarter",
+          "sourceIds": [
+            "601012-quarter"
+          ],
+          "field": "第1页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": -4713270772.66,
+            "reportedPriorProfit": -3403469441,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": "不适用",
+            "comparableValuesPage": "第10页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          },
+          "reason": "公司披露同比增减不适用。两期归母净利润均为亏损。"
+        },
+        "roe": {
+          "value": -9.33,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-31",
+          "maxAgeDays": 183,
+          "source": "601012-quarter",
+          "sourceIds": [
+            "601012-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": -9.33,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": null,
+          "unit": "倍",
+          "status": "missing",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck",
+            "601012-quarter",
+            "601012-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 10.97,
+            "shares": 7578069833,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 7578069833,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 83131426068.01,
+            "profit2025Cny": -6419556843.85,
+            "profit9m2026Cny": -4713270772.66,
+            "profit9m2025Cny": -3403469441,
+            "ttmProfitCny": -7729358175.51,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-04-29",
+            "quarterFiledAt": "2026-10-31",
+            "comparableValuesPage": "第10页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）",
+          "reason": "滚动四季度归母净利润为负，市盈率 TTM 在本筛选中不适用。"
+        },
+        "pb": {
+          "value": 1.77930583,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck",
+            "601012-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 10.97,
+            "shares": 7578069833,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 7578069833,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 46721268962.21,
+            "reportedParentEquity": 46721268962.21,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": false
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 831.31426068,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck",
+            "601012-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 10.97,
+            "shares": 7578069833,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 7578069833,
+            "shareCapitalUnit": "元",
+            "dualListed": false
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 2.26486831,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.00212086054922545,
+            "sumSquaredDailyReturn": 0.00974651901160524,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": -0.27272727,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 11,
+            "endCloseCny": 10.97,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 3.60833585,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.721667170009998,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 10.97,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "601012-market",
+          "sourceIds": [
+            "601012-market",
+            "601012-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 10.97
+          }
+        }
+      }
+    },
+    {
+      "symbol": "600276.SH",
+      "code": "600276",
+      "name": "恒瑞医药",
+      "industry": "医药",
+      "market": "上交所",
+      "dualListed": true,
+      "metrics": {
+        "revenueGrowth": {
+          "value": 5.26,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-28",
+          "maxAgeDays": 183,
+          "source": "600276-quarter",
+          "sourceIds": [
+            "600276-quarter"
+          ],
+          "field": "第1页 · 营业收入 · 年初至报告期末同比",
+          "raw": {
+            "reportedRevenue": 24408762724.19,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": 5.26,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "profitGrowth": {
+          "value": 20.38,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-28",
+          "maxAgeDays": 183,
+          "source": "600276-quarter",
+          "sourceIds": [
+            "600276-quarter"
+          ],
+          "field": "第1页 · 归属于上市公司股东的净利润 · 年初至报告期末同比",
+          "raw": {
+            "reportedProfit": 6923404216.25,
+            "reportedPriorProfit": 5751169537.65,
+            "reportedCurrencyUnit": "元",
+            "reportedGrowthPct": 20.38,
+            "comparableValuesPage": "第9页",
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30",
+            "comparisonStart": "2025-01-01",
+            "comparisonEnd": "2025-09-30"
+          }
+        },
+        "roe": {
+          "value": 12.17,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-09-30",
+          "availableAt": "2026-10-28",
+          "maxAgeDays": 183,
+          "source": "600276-quarter",
+          "sourceIds": [
+            "600276-quarter"
+          ],
+          "field": "第2页 · 1–9 月加权平均净资产收益率",
+          "raw": {
+            "reportedRoePct": 12.17,
+            "annualized": false,
+            "periodStart": "2026-01-01",
+            "periodEnd": "2026-09-30"
+          }
+        },
+        "peTtm": {
+          "value": 36.51349629,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck",
+            "600276-quarter",
+            "600276-annual"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的 TTM 每股归母净利润",
+          "raw": {
+            "closeCny": 48.87,
+            "shares": 6637199874,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 6637199874,
+            "shareCapitalUnit": "元",
+            "marketCapCny": 324359957842.38,
+            "profit2025Cny": 7711054811.98,
+            "profit9m2026Cny": 6923404216.25,
+            "profit9m2025Cny": 5751169537.65,
+            "ttmProfitCny": 8883289490.58,
+            "ttmPeriodStart": "2025-10-01",
+            "ttmPeriodEnd": "2026-09-30",
+            "annualFiledAt": "2026-03-26",
+            "quarterFiledAt": "2026-10-28",
+            "comparableValuesPage": "第9页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷（2025全年归母净利润 + 2026前三季归母净利润 − 2025前三季归母净利润）"
+        },
+        "pb": {
+          "value": 4.85464072,
+          "unit": "倍",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck",
+            "600276-quarter"
+          ],
+          "field": "A 股收盘价 / 披露数据推导的每股归母权益",
+          "raw": {
+            "closeCny": 48.87,
+            "shares": 6637199874,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 6637199874,
+            "shareCapitalUnit": "元",
+            "parentEquityCny": 66814410542.4,
+            "reportedParentEquity": 66814410542.4,
+            "reportedCurrencyUnit": "元",
+            "reportingDate": "2026-09-30",
+            "page": "第2页",
+            "dualListed": true
+          },
+          "method": "A股收盘价 × 财报期末普通股总股数 ÷ 三季报归母权益"
+        },
+        "marketCap": {
+          "value": 3243.59957842,
+          "unit": "亿元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck",
+            "600276-quarter"
+          ],
+          "field": "A 股收盘价 × 财报期末普通股总股数",
+          "raw": {
+            "closeCny": 48.87,
+            "shares": 6637199874,
+            "sharesAsOf": "2026-09-30",
+            "sharesPage": "第8页",
+            "reportedShareCapital": 6637199874,
+            "shareCapitalUnit": "元",
+            "dualListed": true
+          },
+          "method": "A 股收盘价统一乘 A 股与其他类别普通股合计股数，以人民币亿元计。"
+        },
+        "volatility20d": {
+          "value": 1.30899747,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个日收益率样本标准差 · 未年化",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "closeObservations": 21,
+            "returnObservations": 20,
+            "sumDailyReturn": 0.010045865020191,
+            "sumSquaredDailyReturn": 0.00326064726362516,
+            "verifiedCloseObservations": 21
+          },
+          "method": "100 × sqrt((日收益率平方和 − 日收益率之和² / 20) / 19)，日收益率＝T 日收盘 / 前一交易日收盘 − 1。"
+        },
+        "return20d": {
+          "value": 0.84605861,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck"
+          ],
+          "field": "日线 Close · 近 20 个交易日累计价格收益率",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "startCloseCny": 48.46,
+            "endCloseCny": 48.87,
+            "returnObservations": 20
+          },
+          "method": "100 × (期末不复权收盘价 / 期初不复权收盘价 − 1)。"
+        },
+        "swing": {
+          "value": 2.50682319,
+          "unit": "%",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck"
+          ],
+          "field": "日线 High / Low / Close · 近 20 日每日振幅算术平均",
+          "raw": {
+            "start": "2026-10-30",
+            "end": "2026-11-27",
+            "observations": 20,
+            "sumDailySwing": 0.501364638189466,
+            "maxHighCrossCheckDifferenceCny": 0,
+            "maxLowCrossCheckDifferenceCny": 0,
+            "crossCheckToleranceCny": 0.01
+          },
+          "method": "100 × mean((当日最高价 − 当日最低价) / 前一交易日收盘价)。"
+        },
+        "close": {
+          "value": 48.87,
+          "unit": "元",
+          "status": "ok",
+          "asOf": "2026-11-27",
+          "availableAt": "2026-11-27",
+          "maxAgeDays": 0,
+          "source": "600276-market",
+          "sourceIds": [
+            "600276-market",
+            "600276-market-crosscheck"
+          ],
+          "field": "日线 Close · 不复权收盘价",
+          "raw": {
+            "tradeDate": "2026-11-27",
+            "closeCny": 48.87
+          }
+        }
+      }
+    }
+  ]
+}

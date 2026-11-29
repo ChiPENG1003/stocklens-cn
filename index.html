@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="把选股想法转成可核查的数据条件，并查看每只股票的筛选依据。">
+  <title>择股 · 自然语言选股工作台</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到工作台</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="择股工作台首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>择股 <span class="brand-latin">StockLens</span></span>
+      </a>
+      <nav id="workspace-tabs" class="workspace-tabs" aria-label="工作台导航">
+        <button type="button" class="workspace-tab is-active" data-view="screen" aria-controls="screen-view" aria-pressed="true">选股工作台</button>
+        <button type="button" class="workspace-tab" data-view="saved" aria-controls="saved-view" aria-pressed="false">已保存</button>
+        <button type="button" class="workspace-tab" data-view="monitor" aria-controls="monitor-view" aria-pressed="false">监控任务</button>
+      </nav>
+      <span class="market-label"><span aria-hidden="true"></span>A 股研究</span>
+    </div>
+  </header>
+
+  <main id="main" class="workspace">
+    <div class="view" id="screen-view">
+      <section class="page-intro" aria-labelledby="screen-title">
+        <div class="intro-copy">
+          <h1 id="screen-title">自然语言选股</h1>
+          <p>把选股想法转成可编辑的数据条件，逐只核对入选与排除依据。</p>
+        </div>
+        <div class="dataset-card" aria-label="数据状态">
+          <div class="dataset-main">
+            <span class="dataset-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="dataset-copy">
+              <div class="dataset-label">数据状态 <span id="dataset-status" role="status" class="dataset-status">正在读取</span></div>
+              <div id="dataset-meta" class="dataset-meta"></div>
+            </div>
+          </div>
+          <button id="dataset-refresh" type="button" class="icon-button dataset-refresh" title="重新读取数据" aria-label="重新读取数据">↻</button>
+        </div>
+      </section>
+
+      <div class="control-grid">
+        <section class="panel intent-panel" aria-labelledby="intent-title">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <span class="section-icon intent-icon" aria-hidden="true">✦</span>
+              <h2 id="intent-title">选股意图</h2>
+            </div>
+          </div>
+          <form id="intent-form" class="intent-form">
+            <label class="sr-only" for="intent-input">用自然语言描述想筛选的股票</label>
+            <textarea id="intent-input" name="intent" spellcheck="false" rows="4" placeholder="例如：经营改善、估值合理、走势相对稳定。" required></textarea>
+            <div id="intent-examples" class="intent-examples" aria-label="常用选股意图">
+              <button type="button" class="chip" data-intent="经营改善、估值合理、走势相对稳定">经营改善与稳健</button>
+              <button type="button" class="chip" data-intent="市盈率低于25倍，归母净利润同比超过0%">低估值与增长</button>
+              <button type="button" class="chip" data-intent="走势相对稳定，估值合理">稳健走势</button>
+              <button type="button" class="chip" data-intent="市盈率高于30倍，市盈率低于20倍">检查条件冲突</button>
+            </div>
+            <div class="intent-actions">
+              <button id="intent-submit" type="submit" class="button button-primary">解析意图 <span aria-hidden="true">→</span></button>
+              <span class="intent-hint">确认条件后再运行筛选</span>
+            </div>
+          </form>
+          <div id="intent-status" class="intent-status" role="status"></div>
+          <div id="intent-clarifications" class="clarifications"></div>
+        </section>
+
+        <section class="panel conditions-panel" aria-labelledby="conditions-title">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <span class="section-icon rule-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+              <h2 id="conditions-title">筛选条件</h2>
+            </div>
+            <button id="condition-add" type="button" class="button button-quiet compact">＋ 添加条件</button>
+          </div>
+          <div id="conditions-list" class="conditions-list"></div>
+          <div id="conditions-alert" class="conditions-alert" role="status"></div>
+          <div class="rule-actions">
+            <div class="action-group">
+              <button id="run-screen" type="button" class="button button-primary"><span aria-hidden="true">▶</span> 运行筛选</button>
+              <button id="save-strategy" type="button" class="button button-secondary">保存策略</button>
+              <button id="monitor-create" type="button" class="button button-quiet">转为监控</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel results-panel" aria-labelledby="results-title">
+        <div class="results-header">
+          <div>
+            <h2 id="results-title">筛选结果</h2>
+            <div id="result-summary" class="result-summary" role="status">等待运行筛选</div>
+          </div>
+          <button id="compare-open" class="button button-secondary" type="button" disabled>对比股票 <span id="compare-count" class="compare-count">0</span></button>
+        </div>
+        <div id="impact-summary" class="impact-summary" role="status"></div>
+        <div id="result-tabs" class="result-tabs" aria-label="结果分类">
+          <button type="button" class="result-tab is-active" data-result="matched" aria-pressed="true"><span class="tab-dot is-pass" aria-hidden="true"></span>入选</button>
+          <button type="button" class="result-tab" data-result="excluded" aria-pressed="false"><span class="tab-dot is-fail" aria-hidden="true"></span>排除</button>
+          <button type="button" class="result-tab" data-result="unknown" aria-pressed="false"><span class="tab-dot is-unknown" aria-hidden="true"></span>无法判定</button>
+        </div>
+        <div class="table-scroll">
+          <table class="results-table" aria-label="股票筛选结果">
+            <thead id="result-head"></thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div id="result-empty" class="empty-state">运行筛选后可查看逐股依据和原始数据口径。</div>
+      </section>
+    </div>
+
+    <section id="saved-view" class="view" aria-labelledby="saved-title" hidden>
+      <header class="page-intro">
+        <div class="intro-copy">
+          <h1 id="saved-title">已保存策略</h1>
+          <p>在当前浏览器查看已保存的条件组合，载入后可继续调整和筛选。</p>
+        </div>
+      </header>
+      <div id="saved-list" class="collection-list"></div>
+    </section>
+
+    <section id="monitor-view" class="view" aria-labelledby="monitor-title" hidden>
+      <header class="page-intro">
+        <div class="intro-copy">
+          <h1 id="monitor-title">监控任务</h1>
+          <p>用当前可用数据手动检查策略，并查看候选名单的变化。</p>
+        </div>
+      </header>
+      <div id="monitor-list" class="collection-list"></div>
+    </section>
+
+    <footer class="workspace-footer">
+      <span>仅供研究与产品演示。筛选结果表示指定条件在对应数据时点的匹配情况。</span>
+      <span>择股 · StockLens</span>
+    </footer>
+  </main>
+
+  <dialog id="details-dialog" class="workspace-dialog" aria-labelledby="details-title">
+    <div class="dialog-header">
+      <h2 id="details-title">筛选依据</h2>
+      <button id="details-close" type="button" class="icon-button" aria-label="关闭股票详情">×</button>
+    </div>
+    <div id="details-content" class="dialog-content"></div>
+  </dialog>
+  <dialog id="compare-dialog" class="workspace-dialog compare-dialog" aria-labelledby="compare-title">
+    <div class="dialog-header">
+      <h2 id="compare-title">股票对比</h2>
+      <button id="compare-close" type="button" class="icon-button" aria-label="关闭对比">×</button>
+    </div>
+    <div id="compare-content" class="dialog-content"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
