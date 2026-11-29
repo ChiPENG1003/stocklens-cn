@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
+  <title id="t">择股 StockLens</title>
+  <desc id="d">把一句模糊的选股想法，转成可核对、可修改、可执行的数据条件。</desc>
+  <defs>
+    <radialGradient id="glow" cx="0.78" cy="0" r="0.75">
+      <stop offset="0" stop-color="#0f1a15"/>
+      <stop offset="1" stop-color="#0b0f0d"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13201a"/>
+      <stop offset="1" stop-color="#0d1713"/>
+    </linearGradient>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+      .serif { font-family: "Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", Georgia, serif; font-weight: 400; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="420" rx="8" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1279" height="419" rx="8" fill="none" stroke="#222927"/>
+
+  <!-- brand -->
+  <g transform="translate(64 64)">
+    <rect width="44" height="44" rx="4" fill="#10241c" stroke="#245443"/>
+    <rect x="12" y="22" width="5" height="12" rx="1.5" fill="#14c290"/>
+    <rect x="20" y="16" width="5" height="18" rx="1.5" fill="#14c290"/>
+    <rect x="28" y="10" width="5" height="24" rx="1.5" fill="#14c290"/>
+    <text x="60" y="30" font-size="24" font-weight="500" fill="#3dd6a6">择股</text>
+    <text x="114" y="30" font-size="15" fill="#808984" class="mono">StockLens</text>
+  </g>
+
+  <text x="64" y="176" font-size="46" class="serif" fill="#e7ebe8">一句话说出选股想法</text>
+  <text x="64" y="232" font-size="46" class="serif" fill="#3dd6a6">逐只核对入选依据</text>
+  <text x="64" y="282" font-size="17" fill="#9aa39f">模糊意图先澄清，再变成可编辑的数据条件。</text>
+  <text x="64" y="308" font-size="17" fill="#9aa39f">每个结论都能回到字段、时点、单位和来源。</text>
+
+  <g transform="translate(64 336)" font-size="14">
+    <rect width="112" height="32" rx="6" fill="#10241c" stroke="#245443"/>
+    <text x="56" y="21" text-anchor="middle" fill="#3dd6a6">意图澄清</text>
+    <rect x="122" width="112" height="32" rx="6" fill="#10241c" stroke="#245443"/>
+    <text x="178" y="21" text-anchor="middle" fill="#3dd6a6">确定性筛选</text>
+    <rect x="244" width="112" height="32" rx="6" fill="#10241c" stroke="#245443"/>
+    <text x="300" y="21" text-anchor="middle" fill="#3dd6a6">逐股证据</text>
+    <rect x="366" width="112" height="32" rx="6" fill="#10241c" stroke="#245443"/>
+    <text x="422" y="21" text-anchor="middle" fill="#3dd6a6">条件变化</text>
+  </g>
+
+  <!-- mini product card -->
+  <g transform="translate(700 48)">
+    <rect width="516" height="324" rx="6" fill="url(#card)" stroke="#222927"/>
+    <text x="24" y="38" font-size="13" fill="#808984">选股意图</text>
+    <rect x="24" y="50" width="468" height="40" rx="4" fill="#070f0b" stroke="#222927"/>
+    <text x="40" y="76" font-size="15" fill="#e7ebe8">经营改善、估值合理、走势相对稳定</text>
+
+    <g font-size="12.5">
+      <rect x="24" y="102" width="150" height="28" rx="4" fill="#13201a" stroke="#245443"/>
+      <text x="99" y="121" text-anchor="middle" fill="#3dd6a6">营收·利润同比 &gt; 0%</text>
+      <rect x="182" y="102" width="150" height="28" rx="4" fill="#13201a" stroke="#245443"/>
+      <text x="257" y="121" text-anchor="middle" fill="#3dd6a6">0 &lt; 滚动PE ≤ 30倍</text>
+      <rect x="340" y="102" width="152" height="28" rx="4" fill="#13201a" stroke="#245443"/>
+      <text x="416" y="121" text-anchor="middle" fill="#3dd6a6">20日波动率 ≤ 2%</text>
+    </g>
+
+    <line x1="24" y1="148" x2="492" y2="148" stroke="#222927"/>
+    <text x="24" y="174" font-size="13" fill="#808984">筛选结果 · 2026-11-27 快照</text>
+    <g font-size="12">
+      <circle cx="292" cy="170" r="4" fill="#14c290"/><text x="302" y="174" fill="#9aa39f">入选 3</text>
+      <circle cx="356" cy="170" r="4" fill="#e5484d"/><text x="366" y="174" fill="#9aa39f">排除 9</text>
+      <circle cx="420" cy="170" r="4" fill="#e0b45c"/><text x="430" y="174" fill="#9aa39f">无法判定 0</text>
+    </g>
+
+    <g font-size="14">
+      <g transform="translate(24 188)">
+        <rect width="468" height="38" rx="4" fill="#070f0b"/>
+        <text x="16" y="24" fill="#e7ebe8" font-weight="600">招商银行</text>
+        <text x="90" y="24" fill="#808984" font-size="12" class="mono">600036.SH</text>
+        <text x="250" y="24" fill="#9aa39f" class="mono" font-size="13">PE 7.02</text>
+        <rect x="392" y="9" width="60" height="21" rx="6" fill="#10241c"/>
+        <text x="422" y="24" text-anchor="middle" fill="#14c290" font-size="12">通过</text>
+      </g>
+      <g transform="translate(24 232)">
+        <rect width="468" height="38" rx="4" fill="#070f0b"/>
+        <text x="16" y="24" fill="#e7ebe8" font-weight="600">工商银行</text>
+        <text x="90" y="24" fill="#808984" font-size="12" class="mono">601398.SH</text>
+        <text x="250" y="24" fill="#9aa39f" class="mono" font-size="13">PE 8.44</text>
+        <rect x="392" y="9" width="60" height="21" rx="6" fill="#10241c"/>
+        <text x="422" y="24" text-anchor="middle" fill="#14c290" font-size="12">通过</text>
+      </g>
+      <g transform="translate(24 276)">
+        <rect width="468" height="38" rx="4" fill="#070f0b"/>
+        <text x="16" y="24" fill="#e7ebe8" font-weight="600">美的集团</text>
+        <text x="90" y="24" fill="#808984" font-size="12" class="mono">000333.SZ</text>
+        <text x="250" y="24" fill="#9aa39f" class="mono" font-size="13">PE 14.95</text>
+        <rect x="392" y="9" width="60" height="21" rx="6" fill="#10241c"/>
+        <text x="422" y="24" text-anchor="middle" fill="#14c290" font-size="12">通过</text>
+      </g>
+    </g>
+  </g>
+</svg>
