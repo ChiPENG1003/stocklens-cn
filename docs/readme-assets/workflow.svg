@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" role="img" aria-labelledby="t d">
+  <title id="t">择股主链路</title>
+  <desc id="d">自然语言意图、澄清口径、可编辑条件、确定性筛选、逐股证据，之后可对比、保存或转为监控。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3d5468"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      .t { font-size: 17px; font-weight: 700; fill: #eaf2fb; }
+      .s { font-size: 13px; fill: #a1b1c4; }
+      .n { font-size: 12px; fill: #62d9ac; }
+    </style>
+  </defs>
+  <rect width="1280" height="330" rx="20" fill="#0b1119"/>
+  <rect x="0.5" y="0.5" width="1279" height="329" rx="20" fill="none" stroke="#273546"/>
+
+  <g transform="translate(40 40)">
+    <g>
+      <rect width="208" height="150" rx="14" fill="#111a26" stroke="#273546"/>
+      <text x="20" y="32" class="n mono">01</text>
+      <text x="20" y="62" class="t">说出想法</text>
+      <text x="20" y="92" class="s">“经营改善、估值合理、</text>
+      <text x="20" y="112" class="s">走势相对稳定”</text>
+    </g>
+    <line x1="212" y1="75" x2="236" y2="75" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+    <g transform="translate(240 0)">
+      <rect width="208" height="150" rx="14" fill="#111a26" stroke="#273546"/>
+      <text x="20" y="32" class="n mono">02</text>
+      <text x="20" y="62" class="t">确认口径</text>
+      <text x="20" y="92" class="s">每个模糊词给出 2–3 个</text>
+      <text x="20" y="112" class="s">可量化方案，由用户选择</text>
+    </g>
+    <line x1="452" y1="75" x2="476" y2="75" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+    <g transform="translate(480 0)">
+      <rect width="208" height="150" rx="14" fill="#111a26" stroke="#273546"/>
+      <text x="20" y="32" class="n mono">03</text>
+      <text x="20" y="62" class="t">编辑条件</text>
+      <text x="20" y="92" class="s">指标 · 比较符 · 阈值 · 单位</text>
+      <text x="20" y="112" class="s">矛盾条件在执行前拦下</text>
+    </g>
+    <line x1="692" y1="75" x2="716" y2="75" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+    <g transform="translate(720 0)">
+      <rect width="208" height="150" rx="14" fill="#112d2b" stroke="#2a5a4c"/>
+      <text x="20" y="32" class="n mono">04</text>
+      <text x="20" y="62" class="t">确定性筛选</text>
+      <text x="20" y="92" class="s">同一快照逐股逐条计算</text>
+      <text x="20" y="112" class="s">全部条件通过才入选</text>
+    </g>
+    <line x1="932" y1="75" x2="956" y2="75" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+    <g transform="translate(960 0)">
+      <rect width="200" height="150" rx="14" fill="#111a26" stroke="#273546"/>
+      <text x="20" y="32" class="n mono">05</text>
+      <text x="20" y="62" class="t">核对证据</text>
+      <text x="20" y="92" class="s">字段值 · 数据时点 · 口径</text>
+      <text x="20" y="112" class="s">原文位置 · 来源链接</text>
+    </g>
+  </g>
+
+  <!-- outcomes -->
+  <g transform="translate(40 218)">
+    <text x="0" y="16" font-size="13" fill="#8597ad">每只股票落入三种状态之一</text>
+    <g transform="translate(0 30)" font-size="14">
+      <rect width="196" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <circle cx="22" cy="22" r="5" fill="#62d9ac"/>
+      <text x="36" y="27" fill="#eaf2fb" font-weight="600">入选</text>
+      <text x="78" y="27" fill="#a1b1c4" font-size="12.5">全部条件通过</text>
+      <rect x="206" width="224" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <circle cx="228" cy="22" r="5" fill="#f49c9d"/>
+      <text x="242" y="27" fill="#eaf2fb" font-weight="600">排除</text>
+      <text x="284" y="27" fill="#a1b1c4" font-size="12.5">至少一条已知不满足</text>
+      <rect x="440" width="236" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <circle cx="462" cy="22" r="5" fill="#f1bf77"/>
+      <text x="476" y="27" fill="#eaf2fb" font-weight="600">无法判定</text>
+      <text x="546" y="27" fill="#a1b1c4" font-size="12.5">缺失 · 过期 · 冲突</text>
+    </g>
+  <text x="720" y="16" font-size="13" fill="#8597ad">筛选之后</text>
+    <g transform="translate(720 30)" font-size="14">
+      <rect width="130" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <text x="65" y="27" text-anchor="middle" fill="#eaf2fb">对比股票</text>
+      <rect x="140" width="130" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <text x="205" y="27" text-anchor="middle" fill="#eaf2fb">保存策略</text>
+      <rect x="280" width="160" height="44" rx="10" fill="#111a26" stroke="#273546"/>
+      <text x="360" y="27" text-anchor="middle" fill="#eaf2fb">转为监控任务</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-labelledby="t d">
+  <title id="t">AI、筛选引擎与金融数据的职责边界</title>
+  <desc id="d">合规检查之后，意图模型只提出待确认的口径；用户确认后，确定性引擎基于数据快照计算并输出逐条证据。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3d5468"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      .h { font-size: 18px; font-weight: 700; fill: #eaf2fb; }
+      .k { font-size: 12px; fill: #8597ad; }
+      .s { font-size: 13.5px; fill: #a1b1c4; }
+      .no { font-size: 13px; fill: #f49c9d; }
+      .ok { font-size: 13px; fill: #8ae7c3; }
+    </style>
+  </defs>
+  <rect width="1280" height="470" rx="20" fill="#0b1119"/>
+  <rect x="0.5" y="0.5" width="1279" height="469" rx="20" fill="none" stroke="#273546"/>
+
+  <!-- user input -->
+  <g transform="translate(40 40)">
+    <rect width="190" height="88" rx="12" fill="#111a26" stroke="#273546"/>
+    <text x="20" y="34" class="h">用户输入</text>
+    <text x="20" y="62" class="s">一句中文选股意图</text>
+  </g>
+  <line x1="234" y1="84" x2="268" y2="84" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- compliance gate -->
+  <g transform="translate(272 40)">
+    <rect width="230" height="88" rx="12" fill="#2a1a20" stroke="#5a3038"/>
+    <text x="20" y="34" class="h">合规闸门</text>
+    <text x="20" y="62" class="s">预测 · 保收益 · 买卖指令 · 隐私</text>
+    <text x="20" y="80" class="k">命中即停止，提示改写为可检验条件</text>
+  </g>
+  <line x1="506" y1="84" x2="540" y2="84" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- parsing -->
+  <g transform="translate(544 40)">
+    <rect width="696" height="88" rx="12" fill="#111a26" stroke="#273546"/>
+    <text x="20" y="34" class="h">意图解析</text>
+    <text x="20" y="62" class="s">明确表达 → 规则解析器直接生成条件（“市盈率低于20倍”）</text>
+    <text x="20" y="80" class="s">模糊表达 → 意图模型给出候选口径，等待用户确认（“估值合理”）</text>
+  </g>
+
+  <!-- three lanes -->
+  <g transform="translate(40 160)">
+    <rect width="376" height="270" rx="14" fill="#111a26" stroke="#273546"/>
+    <text x="22" y="34" class="k mono">AI · stocklens/intent_model.py</text>
+    <text x="22" y="64" class="h">意图模型</text>
+    <text x="22" y="92" class="s">中文字符 n-gram + TF-IDF 余弦相似度</text>
+    <text x="22" y="114" class="s">本地运行，无需大模型 API</text>
+    <text x="22" y="150" class="ok">✓ 把模糊短语归到意图类别</text>
+    <text x="22" y="174" class="ok">✓ 区分度不足时主动弃权</text>
+    <text x="22" y="210" class="no">✗ 不提供股价或财务数值</text>
+    <text x="22" y="234" class="no">✗ 不做预测、排序或交易动作</text>
+  </g>
+
+  <g transform="translate(452 160)">
+    <rect width="376" height="270" rx="14" fill="#112d2b" stroke="#2a5a4c"/>
+    <text x="22" y="34" class="k mono">确定性 · intent.py 校验 + engine.py</text>
+    <text x="22" y="64" class="h">筛选引擎</text>
+    <text x="22" y="92" class="s">条件校验：单位 · 比较符 · 取值区间冲突</text>
+    <text x="22" y="114" class="s">在同一快照上逐股计算 AND 条件</text>
+    <text x="22" y="150" class="ok">✓ 每条规则输出值、阈值与原因</text>
+    <text x="22" y="174" class="ok">✓ 同条件同快照，结果可复现</text>
+    <text x="22" y="210" class="no">✗ 不填默认值，不猜缺失数据</text>
+    <text x="22" y="234" class="no">✗ 单位不符或依赖失败即无法判定</text>
+  </g>
+
+  <g transform="translate(864 160)">
+    <rect width="376" height="270" rx="14" fill="#111a26" stroke="#273546"/>
+    <text x="22" y="34" class="k mono">数据 · data/snapshot.json</text>
+    <text x="22" y="64" class="h">金融数据快照</text>
+    <text x="22" y="92" class="s">2026-11-27 收盘 · 12 只沪深 A 股</text>
+    <text x="22" y="114" class="s">财报原文 + 双来源交叉核对的日线</text>
+    <text x="22" y="150" class="ok">✓ 字段、单位、统计窗口、来源 URL</text>
+    <text x="22" y="174" class="ok">✓ 交易日、报告期、披露日分开记录</text>
+    <text x="22" y="210" class="no">✗ 过期、冲突、缺失都显式标注</text>
+    <text x="22" y="234" class="no">✗ 不静默生成“正常”结论</text>
+  </g>
+
+  <line x1="416" y1="295" x2="448" y2="295" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="864" y1="295" x2="832" y2="295" stroke="#3d5468" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="432" y="282" text-anchor="middle" class="k">用户确认</text>
+  <text x="848" y="282" text-anchor="middle" class="k">证据</text>
+
+  <text x="640" y="456" text-anchor="middle" class="k">公开网页在浏览器 Web Worker（Pyodide）中运行同一份 Python 代码；本地模式由 Python WSGI 服务处理同源 API 请求。</text>
+</svg>
