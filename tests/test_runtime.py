@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from stocklens.llm import ProviderError
 from stocklens.server import create_application
 from stocklens.workbench import DEFAULT_CONDITIONS, Workbench, browser_invoke, browser_load
 
@@ -15,15 +16,39 @@ SNAPSHOT_TEXT = (ROOT / "data" / "snapshot.json").read_text(encoding="utf-8")
 SNAPSHOT = json.loads(SNAPSHOT_TEXT)
 
 
-def invoke(application, operation, payload=None):
+def invoke(application, operation, payload=None, *, origin=None):
     body = json.dumps({"method": operation, "payload": payload}).encode()
     environ = {
         "PATH_INFO": "/api/workbench", "REQUEST_METHOD": "POST",
         "CONTENT_LENGTH": str(len(body)), "wsgi.input": BytesIO(body),
     }
+    if origin:
+        environ["HTTP_ORIGIN"] = origin
     statuses = []
     data = b"".join(application(environ, lambda status, headers: statuses.append(status)))
     return int(statuses[0].split()[0]), json.loads(data)
+
+
+class RecordingProvider:
+    def __init__(self):
+        self.intents = []
+        self.evidence = []
+        self.fail = False
+
+    def analyze_intent(self, text, clauses):
+        self.intents.append(clauses)
+        if self.fail:
+            raise ProviderError("provider unavailable in test")
+        return [{
+            "clauseId": clause["id"], "quote": clause["quote"], "dimension": "price_variability",
+            "direction": "lower", "windowDays": None,
+        } for clause in clauses]
+
+    def select_evidence(self, question, facts):
+        self.evidence.append((question, facts))
+        if self.fail:
+            raise ProviderError("provider unavailable in test")
+        return [facts[0]["id"]]
 
 
 class RuntimeTests(unittest.TestCase):
@@ -105,6 +130,81 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(invoke(app, "runScreen", {"conditions": None})[0], 200)
         result = invoke(app, "runScreen", {"conditions": None})[1]["data"]["result"]
         self.assertEqual(result["code"], "invalid-conditions")
+
+    def test_llm_intent_runs_only_on_opt_in_and_keeps_explicit_rules(self):
+        provider = RecordingProvider()
+        app = create_application(llm_provider=provider)
+        self.assertTrue(invoke(app, "initialize")[1]["data"]["llmAvailable"])
+        self.assertFalse(invoke(create_application(), "capabilities")[1]["data"]["llmAvailable"])
+        text = "营收同比超过 5%，股价每天走得不那么颠簸"
+        local = invoke(app, "parseIntent", {"text": text})[1]["data"]
+        self.assertEqual(local["intentMode"], "local")
+        self.assertEqual(provider.intents, [])
+        assisted = invoke(app, "parseIntent", {"text": text, "useLLM": True})[1]["data"]
+        self.assertEqual(assisted["intentMode"], "llm")
+        self.assertEqual(assisted["conditions"], local["conditions"])
+        self.assertTrue(any(item.get("semantic") for item in assisted["clarifications"]))
+        self.assertEqual([part["quote"] for part in provider.intents[0]], ["股价每天走得不那么颠簸"])
+
+        blocked = invoke(app, "parseIntent", {"text": "帮我买入贵州茅台", "useLLM": True})[1]["data"]
+        self.assertTrue(blocked["compliance"]["blocked"])
+        self.assertEqual(len(provider.intents), 1)
+        provider.fail = True
+        fallback = invoke(app, "parseIntent", {"text": text, "useLLM": True})[1]["data"]
+        self.assertEqual(fallback.pop("intentMode"), "fallback")
+        local.pop("intentMode")
+        self.assertEqual(fallback, local)
+
+    def test_llm_evidence_is_recomputed_and_tied_to_the_displayed_snapshot(self):
+        provider = RecordingProvider()
+        app = create_application(llm_provider=provider)
+        snapshot_id = invoke(app, "initialize")[1]["data"]["snapshot"]["id"]
+        query = {
+            "question": "恒瑞医药为何被排除？", "conditions": DEFAULT_CONDITIONS,
+            "snapshotId": snapshot_id, "stockId": "600276.SH",
+        }
+        result = invoke(app, "explainEvidence", query)[1]["data"]
+        self.assertEqual(result["mode"], "llm")
+        self.assertIn("排除", result["explanation"])
+        self.assertIn("36.51349629", result["facts"][0]["text"])
+        self.assertEqual(result["facts"][0]["id"], provider.evidence[0][1][0]["id"])
+
+        stale = {**query, "snapshotId": "older-snapshot"}
+        self.assertGreaterEqual(invoke(app, "explainEvidence", stale)[0], 400)
+        self.assertEqual(len(provider.evidence), 1)
+        provider.fail = True
+        self.assertEqual(invoke(app, "explainEvidence", query)[1]["data"]["mode"], "fallback")
+
+    def test_llm_impact_evidence_uses_a_verified_rule_change(self):
+        provider = RecordingProvider()
+        app = create_application(llm_provider=provider)
+        snapshot_id = invoke(app, "initialize")[1]["data"]["snapshot"]["id"]
+        changed = deepcopy(DEFAULT_CONDITIONS)
+        changed[-1]["threshold"] = 40
+        status, reply = invoke(app, "explainEvidence", {
+            "question": "两次筛选的名单有什么变化？", "conditions": changed,
+            "previousConditions": DEFAULT_CONDITIONS, "snapshotId": snapshot_id,
+        })
+        self.assertEqual(status, 200)
+        self.assertIn("新增 1 只", reply["data"]["explanation"])
+        self.assertIn("≤ 40 倍", reply["data"]["facts"][0]["text"])
+        self.assertIn("恒瑞医药", provider.evidence[0][1][1]["text"])
+
+    def test_pages_origin_can_use_only_the_configured_ai_routes(self):
+        origin = "https://chipeng1003.github.io"
+        app = create_application(llm_provider=RecordingProvider(), llm_allowed_origin=origin)
+        self.assertEqual(invoke(app, "capabilities", origin=origin)[0], 200)
+        self.assertEqual(invoke(app, "initialize", origin=origin)[0], 403)
+        self.assertEqual(invoke(app, "capabilities", origin="https://unrelated.example")[0], 403)
+
+        response = []
+        body = app({
+            "PATH_INFO": "/api/workbench", "REQUEST_METHOD": "OPTIONS", "HTTP_ORIGIN": origin,
+            "HTTP_ACCESS_CONTROL_REQUEST_METHOD": "POST",
+        }, lambda status, headers: response.append((status, dict(headers))))
+        self.assertEqual(b"".join(body), b"")
+        self.assertTrue(response[0][0].startswith("204"))
+        self.assertEqual(response[0][1]["Access-Control-Allow-Origin"], origin)
 
     def test_untraceable_malformed_source_ids_remain_visible(self):
         damaged = deepcopy(SNAPSHOT)

@@ -6,7 +6,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="把选股想法转成可核查的数据条件，并查看每只股票的筛选依据。">
   <title>择股 · 自然语言选股工作台</title>
-  <link rel="stylesheet" href="./src/styles.css?v=industry-1">
+  <meta name="stocklens-llm-api-base" content="">
+  <link rel="stylesheet" href="./src/styles.css?v=llm-1">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到工作台</a>
@@ -67,9 +68,12 @@
             </div>
             <div class="intent-actions">
               <button id="intent-submit" type="submit" class="button button-primary" disabled>解析意图 <span aria-hidden="true">→</span></button>
+              <button id="intent-ai-submit" type="submit" class="button button-secondary" aria-describedby="intent-ai-scope" hidden disabled>用 AI 辅助解析</button>
               <span class="intent-hint">确认条件后再运行筛选</span>
             </div>
+            <p id="intent-ai-scope" class="assistant-scope" hidden>常规解析使用内置规则与分类器。点击 AI 辅助解析时，应用服务会接收本次输入，模型只接收符合处理范围的待澄清片段。</p>
           </form>
+          <div id="intent-mode" class="assistant-mode" role="status"></div>
           <div id="intent-status" class="intent-status" role="status"></div>
           <div id="intent-clarifications" class="clarifications"></div>
         </section>
@@ -103,6 +107,11 @@
           <button id="compare-open" class="button button-secondary" type="button" disabled>对比股票 <span id="compare-count" class="compare-count">0</span></button>
         </div>
         <div id="impact-summary" class="impact-summary" role="status"></div>
+        <div id="impact-assistant" class="impact-assistant" hidden>
+          <button id="impact-ai" type="button" class="text-button" aria-describedby="impact-ai-scope">用 AI 解释名单变化</button>
+          <p id="impact-ai-scope" class="assistant-scope">服务会根据两次已运行的条件和快照版本核对变化，相关证据片段可能发送给已配置的模型。</p>
+          <div id="impact-ai-output" class="assistant-output" role="status"></div>
+        </div>
         <div id="result-tabs" class="result-tabs" aria-label="结果分类">
           <button type="button" class="result-tab is-active" data-result="matched" aria-pressed="true"><span class="tab-dot is-pass" aria-hidden="true"></span>入选</button>
           <button type="button" class="result-tab" data-result="excluded" aria-pressed="false"><span class="tab-dot is-fail" aria-hidden="true"></span>排除</button>
@@ -181,6 +190,6 @@
     <div id="compare-content" class="dialog-content"></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./src/app.js?v=industry-1"></script>
+  <script type="module" src="./src/app.js?v=llm-1"></script>
 </body>
 </html>

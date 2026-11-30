@@ -24,26 +24,48 @@ async function readJson(url, options, label) {
   return value
 }
 
-function createApiRuntime() {
-  const request = async (method, payload = {}) => {
-    const response = await readJson(apiUrl, {
+function workbenchRequest(url, label, options = {}) {
+  return async (method, payload = {}) => {
+    const response = await readJson(url, {
+      ...options,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ method, payload })
-    }, 'Python 服务请求')
+    }, label)
     return response.data
   }
+}
+
+function createApiRuntime() {
+  const request = workbenchRequest(apiUrl, 'Python 服务请求')
   return {
     initialize: () => request('initialize'),
     refresh: () => request('refresh'),
-    parseIntent: text => request('parseIntent', { text }),
+    parseIntent: (text, useLLM) => request('parseIntent', useLLM ? { text, useLLM: true } : { text }),
     runScreen: (conditions, previousConditions, expectedSnapshotId) =>
       request('runScreen', { conditions, previousConditions, expectedSnapshotId }),
-    checkMonitor: conditions => request('checkMonitor', { conditions })
+    checkMonitor: conditions => request('checkMonitor', { conditions }),
+    explainEvidence: payload => request('explainEvidence', payload)
+  }
+}
+
+function remoteLLMEndpoint() {
+  const base = document.querySelector('meta[name="stocklens-llm-api-base"]')?.content
+  try {
+    const url = new URL(base)
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null
+    url.pathname = url.pathname.replace(/\/+$/, '') + '/api/workbench'
+    return url
+  } catch {
+    return null
   }
 }
 
 function createWorkerRuntime() {
+  const endpoint = remoteLLMEndpoint()
+  const remote = endpoint && workbenchRequest(endpoint, 'AI 服务请求', {
+    credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'
+  })
   let worker
   let nextId = 0
   const pending = new Map()
@@ -98,10 +120,20 @@ function createWorkerRuntime() {
     initialize: () => readJson(bootUrl, {}, '示例快照读取'),
     warmup: () => request('warmup'),
     refresh: () => request('refresh'),
-    parseIntent: text => request('parseIntent', { text }),
+    capabilities: remote ? () => remote('capabilities') : undefined,
+    async parseIntent(text, useLLM) {
+      if (!useLLM || !remote) return request('parseIntent', { text })
+      try {
+        return await remote('parseIntent', { text, useLLM: true })
+      } catch {
+        const intent = await request('parseIntent', { text })
+        return { ...intent, intentMode: 'fallback' }
+      }
+    },
     runScreen: (conditions, previousConditions, expectedSnapshotId) =>
       request('runScreen', { conditions, previousConditions, expectedSnapshotId }),
-    checkMonitor: conditions => request('checkMonitor', { conditions })
+    checkMonitor: conditions => request('checkMonitor', { conditions }),
+    explainEvidence: remote ? payload => remote('explainEvidence', payload) : undefined
   }
 }
 

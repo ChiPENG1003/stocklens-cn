@@ -9,14 +9,17 @@ from threading import RLock
 from socketserver import ThreadingMixIn
 from wsgiref.simple_server import WSGIServer, make_server
 
+from .assistance import analyze_intent, explain_evidence
+from .llm import OpenAIClient
 from .workbench import Workbench, WorkbenchError
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_REQUEST_BYTES = 64 * 1024
 SOURCE_FILES = frozenset({"app.js", "runtime.js", "styles.css"})
+REMOTE_ACTIONS = frozenset({"capabilities", "parseIntent", "explainEvidence"})
 
 
-def create_application(root=ROOT, snapshot_file=None):
+def create_application(root=ROOT, snapshot_file=None, *, llm_provider=None, llm_allowed_origin=None):
     data_file = Path(snapshot_file) if snapshot_file is not None else root / "data" / "snapshot.json"
     workbench = None
     loaded_version = None
@@ -44,10 +47,20 @@ def create_application(root=ROOT, snapshot_file=None):
             return workbench
 
     def application(environ, start_response):
+        path = environ["PATH_INFO"]
+        method = environ["REQUEST_METHOD"]
+        origin = environ.get("HTTP_ORIGIN")
+        host = environ.get("HTTP_HOST")
+        native_origin = origin in (f"http://{host}", f"https://{host}") if host else False
+        cross_origin = path == "/api/workbench" and bool(origin) and not native_origin
+        cors = (("Vary", "Origin"),) if path == "/api/workbench" and llm_allowed_origin else ()
+        if cross_origin and origin == llm_allowed_origin:
+            cors += (("Access-Control-Allow-Origin", origin),)
+
         def reply(status, body, mime="application/json; charset=utf-8", extra=()):
             start_response(f"{status.value} {status.phrase}", [
                 ("Content-Type", mime), ("Content-Length", str(len(body))),
-                ("X-Content-Type-Options", "nosniff"), *extra,
+                ("X-Content-Type-Options", "nosniff"), *cors, *extra,
             ])
             return [b"" if environ["REQUEST_METHOD"] == "HEAD" else body]
 
@@ -55,9 +68,14 @@ def create_application(root=ROOT, snapshot_file=None):
             body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
             return reply(status, body, extra=(("Cache-Control", "no-store"),))
 
-        path = environ["PATH_INFO"]
-        method = environ["REQUEST_METHOD"]
         if path == "/api/workbench":
+            if cross_origin and origin != llm_allowed_origin:
+                return json_reply(HTTPStatus.FORBIDDEN, {"error": "该网页来源未配置 API 访问。"})
+            if method == "OPTIONS" and cross_origin and environ.get("HTTP_ACCESS_CONTROL_REQUEST_METHOD") == "POST":
+                return reply(HTTPStatus.NO_CONTENT, b"", extra=(
+                    ("Access-Control-Allow-Methods", "POST"),
+                    ("Access-Control-Allow-Headers", "Content-Type"),
+                ))
             if method != "POST":
                 return json_reply(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "仅支持 POST 请求。"})
             try:
@@ -72,10 +90,23 @@ def create_application(root=ROOT, snapshot_file=None):
                     raise ValueError
             except (ValueError, KeyError, TypeError):
                 return json_reply(HTTPStatus.BAD_REQUEST, {"error": "请求格式无效。"})
+            if cross_origin and operation not in REMOTE_ACTIONS:
+                return json_reply(HTTPStatus.FORBIDDEN, {"error": "外部网页只可调用 AI 辅助操作。"})
+            if operation == "capabilities":
+                return json_reply(HTTPStatus.OK, {"data": {"llmAvailable": llm_provider is not None}})
             try:
                 active = get_workbench(refresh=operation in {"refresh", "checkMonitor"})
-                action = "initialize" if operation == "refresh" else operation
-                return json_reply(HTTPStatus.OK, {"data": active.dispatch(action, request.get("payload"))})
+                payload = request.get("payload")
+                if operation == "parseIntent":
+                    result = analyze_intent(active, payload, llm_provider)
+                elif operation == "explainEvidence":
+                    result = explain_evidence(active, payload, llm_provider)
+                else:
+                    action = "initialize" if operation == "refresh" else operation
+                    result = active.dispatch(action, payload)
+                    if action == "initialize":
+                        result["llmAvailable"] = llm_provider is not None
+                return json_reply(HTTPStatus.OK, {"data": result})
             except WorkbenchError as error:
                 status = HTTPStatus.SERVICE_UNAVAILABLE if "数据快照" in str(error) else HTTPStatus.BAD_REQUEST
                 return json_reply(status, {"error": str(error)})
@@ -107,7 +138,11 @@ class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-application = create_application(snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None)
+application = create_application(
+    snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None,
+    llm_provider=OpenAIClient.from_environment(),
+    llm_allowed_origin=(os.environ.get("STOCKLENS_LLM_ALLOWED_ORIGIN") or "").rstrip("/") or None,
+)
 
 
 if __name__ == "__main__":
