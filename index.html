@@ -7,7 +7,7 @@
   <meta name="description" content="把选股想法转成可核查的数据条件，并查看每只股票的筛选依据。">
   <title>择股 · 自然语言选股工作台</title>
   <meta name="stocklens-llm-api-base" content="">
-  <link rel="stylesheet" href="./src/styles.css?v=llm-1">
+  <link rel="stylesheet" href="./src/styles.css?v=providers-1">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到工作台</a>
@@ -45,6 +45,22 @@
             <button id="dataset-open" type="button" class="text-button" aria-haspopup="dialog" aria-controls="dataset-dialog">数据口径</button>
             <button id="dataset-refresh" type="button" class="icon-button dataset-refresh" title="重新读取数据" aria-label="重新读取数据">↻</button>
           </div>
+        </div>
+      </section>
+
+      <section class="panel model-panel" aria-labelledby="model-title">
+        <div class="model-controls">
+          <label id="model-title" for="model-select">请选择要使用的模型</label>
+          <div class="model-actions">
+            <select id="model-select" aria-describedby="model-status model-available">
+              <option value="__local__">内置解析</option>
+            </select>
+            <button id="model-check" class="button button-secondary compact" type="button" hidden>重新检测</button>
+          </div>
+        </div>
+        <div class="model-feedback">
+          <p id="model-status" role="status">当前使用内置解析。</p>
+          <p id="model-available"><strong>当前可用模型</strong> <span id="model-available-list">内置解析</span></p>
         </div>
       </section>
 
@@ -190,6 +206,6 @@
     <div id="compare-content" class="dialog-content"></div>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./src/app.js?v=llm-1"></script>
+  <script type="module" src="./src/app.js?v=providers-1"></script>
 </body>
 </html>

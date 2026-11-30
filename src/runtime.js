@@ -41,7 +41,8 @@ function createApiRuntime() {
   return {
     initialize: () => request('initialize'),
     refresh: () => request('refresh'),
-    parseIntent: (text, useLLM) => request('parseIntent', useLLM ? { text, useLLM: true } : { text }),
+    checkModel: modelId => request('checkModel', { modelId }),
+    parseIntent: (text, modelId) => request('parseIntent', modelId ? { text, useLLM: true, modelId } : { text }),
     runScreen: (conditions, previousConditions, expectedSnapshotId) =>
       request('runScreen', { conditions, previousConditions, expectedSnapshotId }),
     checkMonitor: conditions => request('checkMonitor', { conditions }),
@@ -121,10 +122,11 @@ function createWorkerRuntime() {
     warmup: () => request('warmup'),
     refresh: () => request('refresh'),
     capabilities: remote ? () => remote('capabilities') : undefined,
-    async parseIntent(text, useLLM) {
-      if (!useLLM || !remote) return request('parseIntent', { text })
+    checkModel: remote ? modelId => remote('checkModel', { modelId }) : undefined,
+    async parseIntent(text, modelId) {
+      if (!modelId || !remote) return request('parseIntent', { text })
       try {
-        return await remote('parseIntent', { text, useLLM: true })
+        return await remote('parseIntent', { text, useLLM: true, modelId })
       } catch {
         const intent = await request('parseIntent', { text })
         return { ...intent, intentMode: 'fallback' }

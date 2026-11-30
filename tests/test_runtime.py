@@ -51,6 +51,38 @@ class RecordingProvider:
         return [facts[0]["id"]]
 
 
+class RegistryFixture:
+    first = "openai:gpt"
+    second = "anthropic:claude"
+    missing = "deepseek:flash"
+
+    def __init__(self):
+        self.providers = {self.first: RecordingProvider(), self.second: RecordingProvider()}
+        self.status = {self.first: "unchecked", self.second: "unchecked", self.missing: "unconfigured"}
+        self.default_id = self.first
+        self.llm_available = True
+        self.checked = []
+
+    def list_models(self):
+        return [{"id": model_id, "status": status} for model_id, status in self.status.items()]
+
+    def get_provider(self, model_id):
+        return self.providers.get(model_id)
+
+    def check_model(self, model_id):
+        if model_id not in self.status:
+            return None
+        self.checked.append(model_id)
+        if model_id in self.providers:
+            self.status[model_id] = "available"
+        return {"id": model_id, "status": self.status[model_id]}
+
+    def check_alternatives(self, model_id):
+        for row in self.list_models():
+            if row["id"] != model_id and row["status"] == "unchecked":
+                self.check_model(row["id"])
+
+
 class RuntimeTests(unittest.TestCase):
     def test_browser_entrypoint_uses_python_with_no_executable_interpolation(self):
         browser_load(SNAPSHOT_TEXT)
@@ -205,6 +237,47 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(b"".join(body), b"")
         self.assertTrue(response[0][0].startswith("204"))
         self.assertEqual(response[0][1]["Access-Control-Allow-Origin"], origin)
+
+    def test_model_selection_routes_only_verified_ids_into_each_ai_action(self):
+        registry = RegistryFixture()
+        app = create_application(model_registry=registry)
+        bootstrap = invoke(app, "initialize")[1]["data"]
+        self.assertEqual(bootstrap["llmModels"], registry.list_models())
+        self.assertEqual(bootstrap["defaultModelId"], registry.first)
+        self.assertEqual(registry.checked, [])
+
+        request = {"text": "股价每天走得不那么颠簸", "useLLM": True, "modelId": registry.second}
+        self.assertEqual(invoke(app, "parseIntent", request)[1]["data"]["intentMode"], "fallback")
+        selected = invoke(app, "checkModel", {"modelId": registry.second})[1]["data"]
+        self.assertEqual(selected["selected"]["status"], "available")
+        self.assertEqual(invoke(app, "parseIntent", request)[1]["data"]["intentMode"], "llm")
+        self.assertEqual(len(registry.providers[registry.second].intents), 1)
+        self.assertFalse(registry.providers[registry.first].intents)
+
+        evidence = {
+            "question": "恒瑞医药为何被排除？", "conditions": DEFAULT_CONDITIONS,
+            "snapshotId": bootstrap["snapshot"]["id"], "stockId": "600276.SH", "modelId": registry.second,
+        }
+        self.assertEqual(invoke(app, "explainEvidence", evidence)[1]["data"]["mode"], "llm")
+        self.assertEqual(len(registry.providers[registry.second].evidence), 1)
+        self.assertFalse(registry.providers[registry.first].evidence)
+
+    def test_unconfigured_model_can_show_verified_alternatives_from_the_pages_backend(self):
+        registry = RegistryFixture()
+        origin = "https://chipeng1003.github.io"
+        app = create_application(model_registry=registry, llm_allowed_origin=origin)
+        response = invoke(app, "capabilities", origin=origin)[1]["data"]
+        self.assertTrue(response["llmAvailable"])
+        self.assertEqual(registry.checked, [])
+        self.assertEqual(invoke(app, "checkModel", {"modelId": "arbitrary-id"}, origin=origin)[0], 400)
+        self.assertEqual(invoke(app, "checkModel", {"modelId": registry.missing}, origin="https://unrelated.example")[0], 403)
+        self.assertEqual(registry.checked, [])
+
+        status, reply = invoke(app, "checkModel", {"modelId": registry.missing}, origin=origin)
+        self.assertEqual(status, 200)
+        self.assertEqual(reply["data"]["selected"]["status"], "unconfigured")
+        self.assertEqual([row["id"] for row in reply["data"]["llmModels"] if row["status"] == "available"],
+                         [registry.first, registry.second])
 
     def test_untraceable_malformed_source_ids_remain_visible(self):
         damaged = deepcopy(SNAPSHOT)

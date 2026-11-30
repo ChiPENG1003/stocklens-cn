@@ -1,9 +1,27 @@
-import { createRuntime } from './runtime.js?v=llm-1'
+import { createRuntime } from './runtime.js?v=providers-1'
 
 const runtime = createRuntime()
 const byId = id => document.getElementById(id)
 const resultLabels = { matched: '入选', excluded: '排除', unknown: '无法判定' }
 const operatorLabels = { gt: '>', gte: '≥', lt: '<', lte: '≤', eq: '=' }
+const localModel = '__local__'
+const modelStatusLabels = {
+  unconfigured: '尚未配置', unchecked: '待检测', available: '可用', unavailable: '不可用'
+}
+const modelFailureMessages = {
+  authentication: '服务商未接受 API 密钥。',
+  permission: '配置的账号无权调用该模型。',
+  model: '服务商找不到该模型或接入点。',
+  rate_limit: '请求触发了服务商限流。',
+  upstream: '服务商暂时无法处理请求。',
+  timeout: '连接检测超时。',
+  network: '暂时无法连接到服务商。',
+  invalid_response: '模型没有返回有效的检测结果。',
+  refusal: '模型拒绝了检测请求。',
+  incomplete: '模型未完成检测响应。',
+  request: '服务商拒绝了检测请求。',
+  request_failed: '暂时无法读取模型检测结果。'
+}
 const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 })
 const fmt = value => Number.isFinite(value) ? numberFormat.format(value) : '—'
 const exact = value => Number.isFinite(value) ? String(value) : '—'
@@ -16,7 +34,8 @@ const tag = (text, status) => `<span class="status-badge is-${status}">${escapeH
 const state = {
   snapshot: null, metrics: {}, datasetError: '', loading: false, action: '',
   conditions: [],
-  llmAvailable: false, intent: null, intentMode: '', intentError: '',
+  models: [], modelChoice: localModel, modelCheck: null, catalogStatus: '',
+  intent: null, intentMode: '', intentError: '',
   pending: new Set(), unsupportedConfirmed: false,
   screen: null, screenError: '', resultTab: 'matched', selected: new Set(), impact: null,
   impactPrior: null, impactExplanation: null,
@@ -24,6 +43,11 @@ const state = {
   dirty: false, sample: true, saved: restore('strategies'), monitors: restore('monitors')
 }
 
+const selectedModel = () => state.models.find(model => model.id === state.modelChoice)
+const activeModel = () => {
+  const model = selectedModel()
+  return !state.modelCheck && model?.status === 'available' ? model : null
+}
 const metricLabel = metric => state.metrics[metric]?.label ?? metric
 const isCategory = definition => definition?.type === 'category'
 const operatorsFor = definition => isCategory(definition) ? { eq: operatorLabels.eq } : operatorLabels
@@ -96,17 +120,97 @@ function renderDataset() {
   byId('dataset-version').textContent = snapshot?.id ?? '—'
 }
 
+function setModelCatalog(models) {
+  if (!Array.isArray(models)) return
+  state.models = models.filter(model => model && typeof model.id === 'string' && model.id !== localModel &&
+    typeof model.label === 'string' && Object.hasOwn(modelStatusLabels, model.status))
+  if (!selectedModel()) {
+    state.modelChoice = localModel
+    state.modelCheck = null
+  }
+}
+
+function renderModels() {
+  const selector = byId('model-select')
+  selector.innerHTML = `<option value="${localModel}">内置解析</option>` + state.models.map(model =>
+    `<option value="${escapeHtml(model.id)}">${escapeHtml(model.label)} · ${modelStatusLabels[model.status]}</option>`).join('')
+  selector.value = state.modelChoice
+  const model = selectedModel()
+  const button = byId('model-check')
+  button.hidden = !model
+  button.disabled = Boolean(state.modelCheck) || !runtime.checkModel
+  const status = byId('model-status')
+  status.dataset.state = ''
+  if (state.modelCheck) {
+    status.textContent = `正在检测 ${model.label} 的连接。当前使用内置解析。`
+  } else if (model?.status === 'available') {
+    status.textContent = `${model.label} 已通过连接检测，可用于 AI 辅助解析和解读。`
+  } else if (model) {
+    status.dataset.state = 'unavailable'
+    const reason = model.status === 'unconfigured' ? '后端尚未配置该供应商的 API 密钥。'
+      : Object.hasOwn(modelFailureMessages, model.reason) ? modelFailureMessages[model.reason] : ''
+    status.textContent = `${model.label} ${modelStatusLabels[model.status]}。${reason}当前使用内置解析。`
+  } else {
+    status.textContent = ({
+      loading: '正在读取在线模型列表，内置解析可直接使用。',
+      failed: '暂时无法读取在线模型，内置解析可直接使用。'
+    })[state.catalogStatus] ?? (state.models.length
+      ? '当前使用内置解析。选择在线模型后会检查连接。'
+      : '当前页面使用内置解析。连接 HTTPS 后端后可选择 OpenAI、Claude、DeepSeek 或豆包。')
+  }
+  byId('model-available-list').textContent = ['内置解析', ...state.models
+    .filter(item => item.status === 'available' && item.id !== state.modelCheck?.id)
+    .map(item => item.label)].join('、')
+  renderReadiness()
+  renderImpactAssistant()
+}
+
 let capabilityCheck
-function checkLLMCapabilities() {
+function refreshModelCatalog() {
   if (!runtime.capabilities || capabilityCheck) return
+  state.catalogStatus = 'loading'
   capabilityCheck = runtime.capabilities()
-    .then(result => { state.llmAvailable = result?.llmAvailable === true })
-    .catch(() => { state.llmAvailable = false })
+    .then(result => {
+      setModelCatalog(result?.llmModels)
+      state.catalogStatus = ''
+    })
+    .catch(() => { state.catalogStatus = 'failed' })
     .finally(() => {
       capabilityCheck = null
-      renderReadiness()
-      renderResults()
+      renderModels()
     })
+  renderModels()
+}
+
+async function chooseModel(id) {
+  if (id !== localModel && !state.models.some(model => model.id === id)) return
+  state.modelChoice = id
+  const check = id !== localModel && runtime.checkModel ? { id } : null
+  state.modelCheck = check
+  renderModels()
+  if (!check) return
+  try {
+    const result = await runtime.checkModel(id)
+    if (state.modelCheck !== check) return
+    const { selected, llmModels } = result
+    if (selected?.id !== id || !Object.hasOwn(modelStatusLabels, selected.status)) {
+      throw new Error('模型检测结果无效')
+    }
+    const models = Array.isArray(llmModels) ? llmModels : state.models
+    setModelCatalog(models.some(model => model.id === id)
+      ? models.map(model => model.id === id ? { ...model, ...selected } : model)
+      : [...models, selected])
+  } catch {
+    if (state.modelCheck !== check) return
+    state.models = state.models.map(model => model.id === id
+      ? { ...model, status: 'unavailable', reason: 'request_failed' }
+      : model)
+  } finally {
+    if (state.modelCheck === check) {
+      state.modelCheck = null
+      renderModels()
+    }
+  }
 }
 
 async function loadDataset(initial = false) {
@@ -118,9 +222,9 @@ async function loadDataset(initial = false) {
   renderDataset()
   renderReadiness()
   try {
-    const { snapshot, metrics, defaultConditions, defaultResult, llmAvailable } =
+    const { snapshot, metrics, defaultConditions, defaultResult, llmModels } =
       await (initial ? runtime.initialize() : runtime.refresh())
-    if (typeof llmAvailable === 'boolean') state.llmAvailable = llmAvailable
+    if (!state.modelCheck) setModelCatalog(llmModels)
     if (!snapshot?.id || !snapshot.asOf || !snapshot.stockCount || !Object.keys(metrics ?? {}).length) {
       throw new Error('返回的数据缺少快照标识、样本数量或指标定义。')
     }
@@ -153,8 +257,9 @@ async function loadDataset(initial = false) {
     renderConditions()
     renderCollections()
     renderResults()
+    renderModels()
   }
-  if (state.snapshot) checkLLMCapabilities()
+  if (state.snapshot) refreshModelCatalog()
   if (initial && state.snapshot) {
     if (!state.screen) await executeScreen()
     else if (runtime.warmup) void runtime.warmup().catch(() => {})
@@ -220,7 +325,8 @@ function renderIntent() {
 }
 
 async function applyIntent(text, useLLM) {
-  if (!state.snapshot || isBusy() || (useLLM && !state.llmAvailable)) return
+  const model = useLLM ? activeModel() : null
+  if (!state.snapshot || isBusy() || (useLLM && !model)) return
   state.action = 'parse'
   state.intentMode = ''
   state.intentError = ''
@@ -228,7 +334,7 @@ async function applyIntent(text, useLLM) {
   renderDataset()
   renderReadiness()
   try {
-    const intent = await runtime.parseIntent(text, useLLM)
+    const intent = await runtime.parseIntent(text, model?.id)
     if (useLLM) state.intentMode = intent.intentMode ?? 'local'
     state.conditions = intent.compliance?.blocked ? [] : intent.conditions.map(condition => ({ ...condition }))
     state.intent = intent
@@ -327,7 +433,7 @@ function renderReadiness() {
   const editable = Boolean(state.snapshot && !isBusy())
   const enabled = editable && !issues.length && state.conditions.length > 0 && !blocked
   byId('intent-submit').disabled = !editable
-  const showAiIntent = Boolean(state.snapshot && state.llmAvailable)
+  const showAiIntent = Boolean(state.snapshot && activeModel())
   byId('intent-ai-submit').hidden = !showAiIntent
   byId('intent-ai-submit').disabled = !editable || !showAiIntent
   byId('intent-ai-scope').hidden = !showAiIntent
@@ -507,7 +613,7 @@ function detail(stockSymbol) {
   byId('details-content').innerHTML = `
     <div class="detail-stock"><h3>${escapeHtml(row.name)} <span class="muted">${escapeHtml(row.symbol)}</span></h3>
       <p>${resultLabels[row.status]} · 数据快照 ${escapeHtml(state.screen.asOf)}</p></div>
-    ${state.llmAvailable ? `<section class="stock-assistant">
+    ${activeModel() ? `<section class="stock-assistant">
       <button type="button" class="text-button" data-explain-stock="${escapeHtml(row.symbol)}" aria-describedby="stock-ai-scope">用 AI 解读筛选依据</button>
       <p id="stock-ai-scope" class="assistant-scope">服务会根据该股票、已运行的条件和快照版本核对筛选依据，相关证据片段可能发送给已配置的模型。</p>
       <div id="stock-ai-output" class="assistant-output" role="status"></div>
@@ -537,9 +643,9 @@ function detail(stockSymbol) {
   byId('details-dialog').showModal()
 }
 
-function explainPayload(screen, question) {
+function explainPayload(screen, question, modelId) {
   return {
-    question, snapshotId: screen.snapshotKey,
+    question, modelId, snapshotId: screen.snapshotKey,
     conditions: evidenceConditions(screen.conditions)
   }
 }
@@ -568,19 +674,20 @@ function renderAssistantOutput(target, entry) {
 
 function renderImpactAssistant() {
   const section = byId('impact-assistant')
-  section.hidden = !state.llmAvailable || !state.impact?.changed || !state.impactPrior ||
+  section.hidden = !activeModel() || !state.impact?.changed || !state.impactPrior ||
     state.dirty || state.loading || Boolean(state.action === 'screen' || state.screenError)
   byId('impact-ai').disabled = Boolean(state.impactExplanation?.loading)
   renderAssistantOutput(byId('impact-ai-output'), state.impactExplanation)
 }
 
 async function explainImpact() {
-  if (byId('impact-assistant').hidden || state.impactExplanation?.loading) return
+  const model = activeModel()
+  if (!model || byId('impact-assistant').hidden || state.impactExplanation?.loading) return
   const request = { loading: true }
   state.impactExplanation = request
   renderImpactAssistant()
   const payload = {
-    ...explainPayload(state.screen, '与上次筛选相比，哪些股票的筛选状态改变了，依据是什么？'),
+    ...explainPayload(state.screen, '与上次筛选相比，哪些股票的筛选状态改变了，依据是什么？', model.id),
     previousConditions: evidenceConditions(state.impactPrior)
   }
   try {
@@ -599,7 +706,8 @@ async function explainStock(button) {
   const stockId = button.dataset.explainStock
   const screen = state.screen
   const row = screen?.rows.find(item => item.symbol === stockId)
-  if (!state.llmAvailable || !row || button.disabled) return
+  const model = activeModel()
+  if (!model || !row || button.disabled) return
   const questions = {
     matched: '这只股票为什么入选？',
     excluded: '这只股票为什么被排除？',
@@ -609,7 +717,9 @@ async function explainStock(button) {
   button.disabled = true
   renderAssistantOutput(target, { loading: true })
   try {
-    const explanation = await runtime.explainEvidence({ ...explainPayload(screen, questions[row.status]), stockId })
+    const explanation = await runtime.explainEvidence({
+      ...explainPayload(screen, questions[row.status], model.id), stockId
+    })
     if (screen === state.screen) renderAssistantOutput(target, explanation)
   } catch (error) {
     if (screen === state.screen) renderAssistantOutput(target, {
@@ -709,6 +819,8 @@ async function checkMonitor(item) {
   }
 }
 
+byId('model-select').addEventListener('change', event => void chooseModel(event.target.value))
+byId('model-check').addEventListener('click', () => void chooseModel(state.modelChoice))
 byId('intent-form').addEventListener('submit', event => {
   event.preventDefault()
   void applyIntent(byId('intent-input').value, event.submitter?.id === 'intent-ai-submit')

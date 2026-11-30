@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-62d9ac?style=flat-square&labelColor=1b2533" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-62d9ac?style=flat-square&labelColor=1b2533" alt="运行时依赖：仅标准库">
   <img src="https://img.shields.io/badge/%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%BC%8F-%E6%97%A0%E9%9C%80%E5%AF%86%E9%92%A5-62d9ac?style=flat-square&labelColor=1b2533" alt="基础模式无需密钥">
-  <img src="https://img.shields.io/badge/LLM-OpenAI%20Responses%20%C2%B7%20%E5%8F%AF%E9%80%89-62d9ac?style=flat-square&labelColor=1b2533" alt="可选的 OpenAI 模型辅助">
+  <img src="https://img.shields.io/badge/LLM-OpenAI%20%7C%20Claude%20%7C%20DeepSeek%20%7C%20Doubao-62d9ac?style=flat-square&labelColor=1b2533" alt="可选的四家模型服务">
   <img src="https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%BF%AB%E7%85%A7-2026--11--27-f1bf77?style=flat-square&labelColor=1b2533" alt="数据快照：2026-11-27">
 </p>
 
@@ -102,7 +102,7 @@
 
 ### 体验模型辅助
 
-[启用服务端模型](#启用服务端模型)后，输入「营收同比超过 5%，股价每天走得不那么颠簸」，点击 **用 AI 辅助解析**。明确的营收条件会保留。服务端只把待澄清的股价短语送给 OpenAI，得到有效的走势波动语义信号后，程序会提供近 20 日波动率口径供选择。选中口径后，仍可编辑阈值再运行筛选。
+[启用服务端模型](#启用服务端模型)后，在页面上方的 **请选择要使用的模型** 中选择一种服务，等状态显示 **可用**。输入「营收同比超过 5%，股价每天走得不那么颠簸」，点击 **用 AI 辅助解析**。服务端将待澄清的股价短语送给所选模型。识别到走势波动信号后，工作台会保留明确的营收条件，并给出近 20 日波动率口径供选择。选中口径后，仍可编辑阈值再运行筛选。
 
 在任一股票的 **查看依据** 中，可点 **用 AI 解读筛选依据**，让模型从已核对的逐条判定中挑出相关证据。调整阈值并重新筛选后，出现名单变化时可点 **用 AI 解释名单变化**。证据正文的数值与日期来自筛选引擎。公开演示链接默认使用内置解析。
 
@@ -213,8 +213,6 @@ python3 -m stocklens.server
 | `HOST` | `127.0.0.1` | 本地服务监听地址 |
 | `PORT` | `4173` | 本地服务端口 |
 | `STOCKLENS_SNAPSHOT` | `data/snapshot.json` | 指定你持有授权的同格式快照文件。会经过同一套来源与口径校验，只对本地服务生效 |
-| `OPENAI_API_KEY` | 未设置 | 启用模型辅助。本地填入根目录的 `.env.local`，托管部署通过 Secrets 注入 |
-| `STOCKLENS_LLM_MODEL` | `gpt-4.1-mini` | Responses API 使用的、支持结构化输出的模型 |
 | `STOCKLENS_LLM_ALLOWED_ORIGIN` | 未设置 | 允许跨域访问模型辅助接口的单个网页来源，例如 `https://chipeng1003.github.io` |
 
 指定其他快照的启动方式如下。
@@ -225,7 +223,7 @@ STOCKLENS_SNAPSHOT=/path/to/snapshot.json python3 -m stocklens.server
 
 ### 启用服务端模型
 
-仓库根目录的 [`.env`](.env) 是空文件。把它复制为同目录的 `.env.local`，在 **`.env.local`** 里添加 `OPENAI_API_KEY=` 一行并填上自己的密钥。`.gitignore` 会排除 `.env.local` 和其他 `.env.*` 文件。
+仓库根目录的 [`.env`](.env) 列出四家服务的配置项，值均留空。把模板复制为同目录的 `.env.local`，只填写准备使用的服务。实际密钥存入被 Git 忽略的 `.env.local` 或部署平台的 Secrets。提交到 GitHub 的 `.env` 始终保留空值。
 
 ```sh
 (
@@ -235,11 +233,20 @@ STOCKLENS_SNAPSHOT=/path/to/snapshot.json python3 -m stocklens.server
 chmod 600 .env.local
 ```
 
-保存后运行或重启 `python3 -m stocklens.server`。Python 后端在启动时从仓库根目录读取 `.env.local`。请让 GitHub 上的 `.env` 始终保持空白。托管部署可通过平台的 Secrets 注入同名配置，优先使用部署平台提供的值。
+| 页面选项 | 本地配置项 | 服务端接口 |
+| --- | --- | --- |
+| ChatGPT（OpenAI） | `OPENAI_API_KEY` | Responses `POST /v1/responses` |
+| Claude（Anthropic） | `ANTHROPIC_API_KEY` | Messages `POST /v1/messages` |
+| DeepSeek | `DEEPSEEK_API_KEY` | Responses `POST /responses` |
+| 豆包（火山方舟） | `ARK_API_KEY` | Chat Completions `POST /api/v3/chat/completions` |
 
-打开 <http://127.0.0.1:4173/>。配置密钥后，意图框会显示 **用 AI 辅助解析**。模型请求通过 Python 发送到 OpenAI Responses API，使用结构化输出。超时或返回无效内容时，工作台使用内置解析或引擎整理的证据，并提示本次回退。
+要指定各供应商的模型，可在私有配置中分别使用 `STOCKLENS_OPENAI_MODEL`、`STOCKLENS_CLAUDE_MODEL`、`STOCKLENS_DEEPSEEK_MODEL`、`STOCKLENS_DOUBAO_MODEL`。其中方舟可按账号已开通的模型或推理接入点填写 ID。服务端 API 未指定 `modelId` 时，兼容配置使用 `STOCKLENS_LLM_PROVIDER` 和 `STOCKLENS_LLM_MODEL`。
 
-如需让 GitHub Pages 调用模型服务，将 Python 服务部署在 HTTPS 地址，设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，并在发布的 `index.html` 中将 `stocklens-llm-api-base` 的 `content` 填为服务基地址，例如 `https://stocklens.example.com`。两侧须使用相同数据快照，网页会把路径 `/api/workbench` 拼接到该地址。密钥存放于部署平台的 Secrets，由平台注入 Python 服务。
+保存后启动或重启 `python3 -m stocklens.server`，再打开 <http://127.0.0.1:4173/>。Python 服务从仓库根目录读取 `.env.local`，平台注入的同名配置优先。页面默认使用 **内置解析**。选中在线模型时，服务器用配置的凭据发起一次验证请求。页面显示 **尚未配置**、**待检测**、**可用**或**不可用**，并在 **当前可用模型** 中列出内置解析和通过检测的模型。可以用 **重新检测** 查询当前模型的状态，后端会短时缓存检测结果。若所选模型不可用，后端还会检查已配置的候选模型，供用户另选。
+
+模型可用后，可以用同一选择运行 **用 AI 辅助解析**、**用 AI 解读筛选依据** 和 **用 AI 解释名单变化**。**解析意图** 始终使用内置解析。切换模型时，现有筛选条件和结果继续保留。模型调用超时、拒答或返回无效内容时，工作台提示回退，并使用内置解析或筛选引擎整理的证据。
+
+GitHub Pages 默认在浏览器中运行内置解析。要启用相同的在线模型选项，把 Python 服务部署到 HTTPS 地址，并将供应商密钥放到部署平台的 Secrets。设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，在发布的 `index.html` 中把 `stocklens-llm-api-base` 的 `content` 填为后端服务基地址，例如 `https://stocklens.example.com`。页面向该服务的 `/api/workbench` 请求模型目录，双方使用同一份数据快照。
 
 ### 接口
 
@@ -248,17 +255,15 @@ chmod 600 .env.local
 ```sh
 curl -sS http://127.0.0.1:4173/api/workbench \
   -H 'Content-Type: application/json' -d '{"method":"capabilities"}'
-curl -sS http://127.0.0.1:4173/api/workbench \
-  -H 'Content-Type: application/json' \
-  -d '{"method":"parseIntent","payload":{"text":"营收同比超过 5%，股价每天走得不那么颠簸","useLLM":true}}'
 ```
 
 | 操作 | 用法 |
 | --- | --- |
-| `capabilities` | 返回 `llmAvailable`，表示服务已配置模型 |
-| `parseIntent` | `payload.text` 为选股意图，传入 `useLLM: true` 请求辅助解析。返回的 `intentMode` 记录本次采用的模式 |
-| `explainEvidence` | 传入 `question`、已运行的 `conditions` 和 `snapshotId`。逐股解释传 `stockId`，比较两次筛选传 `previousConditions`。返回 `mode`、`explanation` 和已验证的 `facts` |
-| `initialize`、`refresh`、`runScreen`、`checkMonitor` | 获取工作台数据、重读快照、运行筛选与复查监控 |
+| `capabilities`、`initialize` | 返回 `llmModels` 和 `llmAvailable`。初始化同时返回工作台数据。 |
+| `checkModel` | 在 `payload.modelId` 传入从 `llmModels` 取得的模型标识，发起该服务的可用性探测。返回 `selected` 和更新后的 `llmModels`。 |
+| `parseIntent` | `payload.text` 为选股意图，传入 `useLLM: true` 和 `modelId` 请求指定模型辅助解析。返回的 `intentMode` 记录本次采用的模式。 |
+| `explainEvidence` | 传入 `question`、已运行的 `conditions`、`snapshotId` 和 `modelId`。逐股解释传 `stockId`，比较两次筛选传 `previousConditions`。返回 `mode`、`explanation` 和已验证的 `facts`。 |
+| `refresh`、`runScreen`、`checkMonitor` | 重读快照、运行筛选与复查监控。 |
 
 ### 测试与构建
 
@@ -274,6 +279,7 @@ python3 scripts/build.py --bootstrap-only  # 只更新首页预计算示例 data
 
 ```text
 stocklens-cn/
+├── .env                      # 密钥配置项的空值模板
 ├── index.html                # 工作台页面
 ├── src/
 │   ├── app.js                # 界面交互、渲染、对比、本地保存
@@ -283,7 +289,8 @@ stocklens-cn/
 ├── stocklens/
 │   ├── intent_model.py       # 中文意图分类模型（AI）
 │   ├── intent.py             # 规则解析、语义映射、合规检查、条件校验
-│   ├── llm.py                # 服务端 OpenAI 客户端与两套提示词
+│   ├── llm.py                # 供应商协议、服务端提示词与响应校验
+│   ├── model_registry.py     # 模型目录、配置选择与可用性探测
 │   ├── assistance.py         # 组织待澄清片段与已验证证据
 │   ├── engine.py             # 确定性筛选引擎与证据生成
 │   ├── workbench.py          # 本地与浏览器共用的业务入口
@@ -301,13 +308,13 @@ stocklens-cn/
 
 ## 测试
 
-62 项自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，真实请求联测需要配置服务端 API 密钥。
+自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，配置自己的服务端密钥后可进行实际服务验收。
 
 | 测试文件 | 覆盖内容 |
 | --- | --- |
 | `test_intent.py` | 澄清、条件结构化、单位、取值冲突、未覆盖范围、OR 语义、合规拦截 |
 | `test_intent_model.py` | 独立释义样本、弃权边界、分类输出约束 |
-| `test_llm_provider.py`、`test_llm_intent.py` | 两套模型协议、片段校验、受支持口径、无效响应 |
+| `test_llm_provider.py`、`test_llm_intent.py` | 模型请求、片段校验、受支持口径、无效响应 |
 | `test_engine.py` | 比较符边界、时点、单位、缺失、过期、依赖来源失败、阈值变化 |
 | `test_runtime.py` | 本地 API、模型启用与回退、证据重算、跨域来源、快照版本和名单差异 |
 | `test_snapshot.py` | 来源与可用日期、估值和走势复算、冲突字段 |
