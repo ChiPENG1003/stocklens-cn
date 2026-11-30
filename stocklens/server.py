@@ -176,7 +176,7 @@ class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
 
 application = create_application(
     snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None,
-    model_registry=ModelRegistry.from_environment(dotenv_path=ROOT / ".env.local"),
+    model_registry=ModelRegistry.from_environment(dotenv_path=(ROOT / ".env.local", ROOT / ".env")),
     llm_allowed_origin=(os.environ.get("STOCKLENS_LLM_ALLOWED_ORIGIN") or "").rstrip("/") or None,
 )
 

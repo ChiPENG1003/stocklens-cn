@@ -52,6 +52,46 @@ class ModelRegistryTests(unittest.TestCase):
             self.assertEqual({row["status"] for row in models}, {"unconfigured"})
             self.assertFalse(registry.llm_available)
 
+    def test_local_files_merge_in_priority_order_and_blank_values_fall_through(self):
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {"ARK_API_KEY": ""}, clear=True):
+            local = Path(directory) / ".env.local"
+            shared = Path(directory) / ".env"
+            local.write_text(
+                "OPENAI_API_KEY=\n"
+                "STOCKLENS_DEEPSEEK_MODEL=deepseek-v4-pro\n",
+                encoding="utf-8",
+            )
+            shared.write_text(
+                "OPENAI_API_KEY=sk-from-dotenv\n"
+                "STOCKLENS_LLM_PROVIDER=deepseek\n"
+                "STOCKLENS_DEEPSEEK_MODEL=deepseek-flash\n"
+                "ARK_API_KEY=ark-hidden-by-process\n",
+                encoding="utf-8",
+            )
+            registry = ModelRegistry.from_environment(dotenv_path=(local, shared))
+            status = {row["id"]: row["status"] for row in registry.list_models()}
+            # .env supplies settings that .env.local leaves out.
+            self.assertEqual(registry.default_id, "deepseek:deepseek-v4-pro")
+            # .env.local wins over .env for the same setting (deepseek-v4-pro, not deepseek-flash).
+            # A blank OPENAI_API_KEY in .env.local does not hide the key in .env.
+            self.assertEqual(status["openai:gpt-4.1-mini"], "unchecked")
+            # A process value, even blank, overrides both files.
+            self.assertTrue(all(value == "unconfigured" for key, value in status.items() if key.startswith("doubao:")))
+            self.assertNotIn("OPENAI_API_KEY", os.environ)
+
+    def test_missing_local_files_are_ignored(self):
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
+            paths = (Path(directory) / ".env.local", Path(directory) / ".env")
+            registry = ModelRegistry.from_environment(dotenv_path=paths)
+            self.assertFalse(registry.llm_available)
+
+    def test_malformed_dotenv_error_names_the_file(self):
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
+            shared = Path(directory) / ".env"
+            shared.write_text('OPENAI_API_KEY="\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"^\.env 第 1 行"):
+                ModelRegistry.from_environment(dotenv_path=(Path(directory) / ".env.local", shared))
+
     def test_legacy_model_override_is_allowed_only_by_explicit_server_configuration(self):
         with patch.dict(os.environ, {"STOCKLENS_LLM_MODEL": "gpt-4.1"}, clear=True):
             registry = ModelRegistry.from_environment()

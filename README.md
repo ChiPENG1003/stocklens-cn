@@ -137,16 +137,9 @@
       <img src="docs/readme-assets/screenshots/ai-stock.png" width="75%" alt="恒瑞医药的 AI 解读：市盈率未通过">
     </td>
   </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <b>解释名单为什么变了</b><br>
-      <sub>改阈值重新筛选后点 <b>用 AI 解释名单变化</b>，说明是哪条条件改了、哪只股票因此进出名单，并给出实际值和数据时点。</sub><br><br>
-      <img src="docs/readme-assets/screenshots/ai-impact.png" alt="名单变化解读：市盈率上限 35 改为 40 后恒瑞医药入选">
-    </td>
-  </tr>
 </table>
 
-<sub>以上四张截图使用本地模拟模型生成，没有调用外部服务。模拟模型只做与真实模型相同的选择（语义类别或证据条目），画面上的文字都由程序根据数据快照生成。调用超时、拒答或返回无效内容时，工作台会提示并回退到内置解析或引擎整理的证据。</sub>
+<sub>以上三张截图使用本地模拟模型生成，没有调用外部服务。模拟模型只做与真实模型相同的选择（语义类别或证据条目），画面上的文字都由程序根据数据快照生成。调用超时、拒答或返回无效内容时，工作台会提示并回退到内置解析或引擎整理的证据。</sub>
 
 ## 出问题时，不假装正常
 
@@ -265,15 +258,14 @@ STOCKLENS_SNAPSHOT=/path/to/snapshot.json python3 -m stocklens.server
 
 ### 启用服务端模型
 
-仓库根目录的 [`.env`](.env) 列出四家服务的配置项，值均留空。把模板复制为同目录的 `.env.local`，只填写准备使用的服务。实际密钥存入被 Git 忽略的 `.env.local` 或部署平台的 Secrets。提交到 GitHub 的 `.env` 始终保留空值。
+仓库只提交空值模板 [`.env.example`](.env.example)。把它复制为 `.env`，只填写准备使用的服务；部署到服务器时，把密钥放进平台的 Secrets 或环境变量。
 
 ```sh
-(
-  umask 077
-  cp -n .env .env.local
-)
-chmod 600 .env.local
+cp -n .env.example .env
+chmod 600 .env
 ```
+
+`.env` 和 `.env.local` 都已被 Git 忽略，不会被提交。需要临时覆盖时可以再建一个 `.env.local`。读取顺序为：进程环境变量 > `.env.local` > `.env`，前者留空时会继续使用后者的值。请不要把密钥写进 `.env.example`：GitHub Pages 会公开发布仓库根目录的文件，测试也会检查这份模板是否保持空值。
 
 | 页面选项 | 本地配置项 | 服务端接口 |
 | --- | --- | --- |
@@ -284,9 +276,9 @@ chmod 600 .env.local
 
 要指定各供应商的模型，可在私有配置中分别使用 `STOCKLENS_OPENAI_MODEL`、`STOCKLENS_CLAUDE_MODEL`、`STOCKLENS_DEEPSEEK_MODEL`、`STOCKLENS_DOUBAO_MODEL`。其中方舟可按账号已开通的模型或推理接入点填写 ID。服务端 API 未指定 `modelId` 时，兼容配置使用 `STOCKLENS_LLM_PROVIDER` 和 `STOCKLENS_LLM_MODEL`。
 
-保存后启动或重启 `python3 -m stocklens.server`，再打开 <http://127.0.0.1:4173/>。Python 服务从仓库根目录读取 `.env.local`，平台注入的同名配置优先。页面默认使用 **内置解析**。选中在线模型时，服务器用配置的凭据发起一次验证请求。页面显示 **尚未配置**、**待检测**、**可用**或**不可用**，并在 **当前可用模型** 中列出内置解析和通过检测的模型。可以用 **重新检测** 查询当前模型的状态，后端会短时缓存检测结果。若所选模型不可用，后端还会检查已配置的候选模型，供用户另选。
+保存后启动或重启 `python3 -m stocklens.server`，再打开 <http://127.0.0.1:4173/>。Python 服务从仓库根目录读取 `.env.local` 和 `.env`，平台注入的同名配置优先。页面默认使用 **内置解析**。选中在线模型时，服务器用配置的凭据发起一次验证请求。页面显示 **尚未配置**、**待检测**、**可用**或**不可用**，并在 **当前可用模型** 中列出内置解析和通过检测的模型。可以用 **重新检测** 查询当前模型的状态，后端会短时缓存检测结果。若所选模型不可用，后端还会检查已配置的候选模型，供用户另选。
 
-模型可用后，可以用同一选择运行 **用 AI 辅助解析**、**用 AI 解读筛选依据** 和 **用 AI 解释名单变化**。**解析意图** 始终使用内置解析。切换模型时，现有筛选条件和结果继续保留。模型调用超时、拒答或返回无效内容时，工作台提示回退，并使用内置解析或筛选引擎整理的证据。
+模型可用后，可以用同一选择运行 **用 AI 辅助解析** 和 **用 AI 解读筛选依据**。**解析意图** 始终使用内置解析。切换模型时，现有筛选条件和结果继续保留。模型调用超时、拒答或返回无效内容时，工作台提示回退，并使用内置解析或筛选引擎整理的证据。
 
 GitHub Pages 默认在浏览器中运行内置解析。要启用相同的在线模型选项，把 Python 服务部署到 HTTPS 地址，并将供应商密钥放到部署平台的 Secrets。设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，在发布的 `index.html` 中把 `stocklens-llm-api-base` 的 `content` 填为后端服务基地址，例如 `https://stocklens.example.com`。页面向该服务的 `/api/workbench` 请求模型目录，双方使用同一份数据快照。
 
@@ -321,7 +313,7 @@ python3 scripts/build.py --bootstrap-only  # 只更新首页预计算示例 data
 
 ```text
 stocklens-cn/
-├── .env                      # 密钥配置项的空值模板
+├── .env.example              # 密钥配置项的空值模板（复制为 .env 使用）
 ├── index.html                # 工作台页面
 ├── src/
 │   ├── app.js                # 界面交互、渲染、对比、本地保存
@@ -350,14 +342,15 @@ stocklens-cn/
 
 ## 测试
 
-81 项自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，配置自己的服务端密钥后可进行实际服务验收。
+86 项自动化测试覆盖主链路、模型协议、回退行为、数据异常、合规边界和密钥模板安全。模型协议测试使用模拟传输，配置自己的服务端密钥后可进行实际服务验收。
 
 | 测试文件 | 覆盖内容 |
 | --- | --- |
 | `test_intent.py` | 澄清、条件结构化、单位、取值冲突、未覆盖范围、OR 语义、合规拦截 |
 | `test_intent_model.py` | 独立释义样本、弃权边界、分类输出约束 |
 | `test_llm_provider.py`、`test_llm_intent.py` | 模型请求、片段校验、受支持口径、无效响应 |
-| `test_model_registry.py` | 多家模型的配置读取、可用性探测、缓存与候选模型 |
+| `test_model_registry.py` | 多家模型的配置读取与优先级、可用性探测、缓存与候选模型 |
+| `test_repository.py` | 提交的密钥模板保持空值，本地密钥文件被 Git 忽略 |
 | `test_engine.py` | 比较符边界、时点、单位、缺失、过期、依赖来源失败、阈值变化 |
 | `test_runtime.py` | 本地 API、模型启用与回退、证据重算、跨域来源、快照版本和名单差异 |
 | `test_snapshot.py` | 来源与可用日期、估值和走势复算、冲突字段 |

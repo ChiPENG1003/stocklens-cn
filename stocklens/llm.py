@@ -161,12 +161,12 @@ def _read_local_settings(path, names):
                     if len(values) > 1:
                         raise ValueError
                 except ValueError:
-                    raise ValueError(f".env.local 第 {number} 行的 {name} 格式无效。") from None
+                    raise ValueError(f"{Path(path).name} 第 {number} 行的 {name} 格式无效。") from None
                 values_by_name[name] = values[0].strip() if values else ""
     except FileNotFoundError:
         return {}
     except (OSError, UnicodeError):
-        raise ValueError("无法读取仓库根目录的 .env.local，请检查文件权限和 UTF-8 编码。") from None
+        raise ValueError(f"无法读取仓库根目录的 {Path(path).name}，请检查文件权限和 UTF-8 编码。") from None
     return values_by_name
 
 

@@ -1,9 +1,9 @@
 dist/
 node_modules/
-# Keep local credentials private and track the root template with blank values.
+# Keep local credentials private; only the blank template is tracked.
 .env
 .env.*
-!/.env
+!/.env.example
 .DS_Store
 *.log
 __pycache__/

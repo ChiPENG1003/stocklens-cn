@@ -102,11 +102,26 @@ class ModelRegistry:
 
     @classmethod
     def from_environment(cls, *, dotenv_path=None):
+        """Read settings from the process, then from local files in priority order.
+
+        ``dotenv_path`` may be one file or a sequence such as ``(.env.local, .env)``.
+        An earlier file wins; a blank value there does not hide a value in a later file.
+        """
         names = {_PROVIDER_SETTING, _MODEL_SETTING}
         for provider in _PROVIDERS.values():
             names.update((provider.api_key_setting, provider.model_setting))
         supplied = {name: os.environ[name] for name in names if name in os.environ}
-        settings = _read_local_settings(dotenv_path, names - supplied.keys()) if dotenv_path is not None else {}
+        if dotenv_path is None:
+            paths = ()
+        elif isinstance(dotenv_path, (str, os.PathLike)):
+            paths = (dotenv_path,)
+        else:
+            paths = tuple(dotenv_path)
+        settings = {}
+        for path in reversed(paths):
+            for name, value in _read_local_settings(path, names - supplied.keys()).items():
+                if value or name not in settings:
+                    settings[name] = value
         settings.update(supplied)
 
         configured = settings.get(_PROVIDER_SETTING, "").strip().lower() or "openai"
