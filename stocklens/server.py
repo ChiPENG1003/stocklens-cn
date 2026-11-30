@@ -10,21 +10,45 @@ from socketserver import ThreadingMixIn
 from wsgiref.simple_server import WSGIServer, make_server
 
 from .assistance import analyze_intent, explain_evidence
-from .llm import OpenAIClient
+from .model_registry import ModelRegistry
 from .workbench import Workbench, WorkbenchError
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_REQUEST_BYTES = 64 * 1024
 SOURCE_FILES = frozenset({"app.js", "runtime.js", "styles.css"})
-REMOTE_ACTIONS = frozenset({"capabilities", "parseIntent", "explainEvidence"})
+REMOTE_ACTIONS = frozenset({"capabilities", "checkModel", "parseIntent", "explainEvidence"})
 
 
-def create_application(root=ROOT, snapshot_file=None, *, llm_provider=None, llm_allowed_origin=None):
+def create_application(root=ROOT, snapshot_file=None, *, llm_provider=None, llm_allowed_origin=None,
+                       model_registry=None):
     data_file = Path(snapshot_file) if snapshot_file is not None else root / "data" / "snapshot.json"
     workbench = None
     loaded_version = None
     failed_refresh = False
     lock = RLock()
+
+    def capabilities():
+        if model_registry is None:
+            return {"llmAvailable": llm_provider is not None, "llmModels": []}
+        return {
+            "llmAvailable": model_registry.llm_available,
+            "llmModels": model_registry.list_models(),
+            "defaultModelId": model_registry.default_id,
+        }
+
+    def provider_for(payload):
+        if model_registry is None:
+            return llm_provider
+        if not isinstance(payload, dict) or "modelId" not in payload:
+            # Keep compatibility with clients that predate the selector.
+            return model_registry.get_provider(model_registry.default_id)
+        model_id = payload["modelId"]
+        if not isinstance(model_id, str):
+            return None
+        rows = model_registry.list_models()
+        if any(row["id"] == model_id and row["status"] == "available" for row in rows):
+            return model_registry.get_provider(model_id)
+        return None
 
     def get_workbench(refresh=False):
         nonlocal workbench, loaded_version, failed_refresh
@@ -93,19 +117,31 @@ def create_application(root=ROOT, snapshot_file=None, *, llm_provider=None, llm_
             if cross_origin and operation not in REMOTE_ACTIONS:
                 return json_reply(HTTPStatus.FORBIDDEN, {"error": "外部网页只可调用 AI 辅助操作。"})
             if operation == "capabilities":
-                return json_reply(HTTPStatus.OK, {"data": {"llmAvailable": llm_provider is not None}})
+                return json_reply(HTTPStatus.OK, {"data": capabilities()})
+            payload = request.get("payload")
+            if operation == "checkModel":
+                model_id = payload.get("modelId") if isinstance(payload, dict) else None
+                if model_registry is None or not isinstance(model_id, str) or not 1 <= len(model_id) <= 180:
+                    return json_reply(HTTPStatus.BAD_REQUEST, {"error": "请选择目录中的模型。"})
+                selected = model_registry.check_model(model_id)
+                if selected is None:
+                    return json_reply(HTTPStatus.BAD_REQUEST, {"error": "所选模型不在当前目录中。"})
+                if selected["status"] in {"unconfigured", "unavailable"}:
+                    model_registry.check_alternatives(model_id)
+                return json_reply(HTTPStatus.OK, {"data": {
+                    "selected": selected, "llmModels": model_registry.list_models(),
+                }})
             try:
                 active = get_workbench(refresh=operation in {"refresh", "checkMonitor"})
-                payload = request.get("payload")
                 if operation == "parseIntent":
-                    result = analyze_intent(active, payload, llm_provider)
+                    result = analyze_intent(active, payload, provider_for(payload))
                 elif operation == "explainEvidence":
-                    result = explain_evidence(active, payload, llm_provider)
+                    result = explain_evidence(active, payload, provider_for(payload))
                 else:
                     action = "initialize" if operation == "refresh" else operation
                     result = active.dispatch(action, payload)
                     if action == "initialize":
-                        result["llmAvailable"] = llm_provider is not None
+                        result.update(capabilities())
                 return json_reply(HTTPStatus.OK, {"data": result})
             except WorkbenchError as error:
                 status = HTTPStatus.SERVICE_UNAVAILABLE if "数据快照" in str(error) else HTTPStatus.BAD_REQUEST
@@ -140,7 +176,7 @@ class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
 
 application = create_application(
     snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None,
-    llm_provider=OpenAIClient.from_environment(dotenv_path=ROOT / ".env.local"),
+    model_registry=ModelRegistry.from_environment(dotenv_path=ROOT / ".env.local"),
     llm_allowed_origin=(os.environ.get("STOCKLENS_LLM_ALLOWED_ORIGIN") or "").rstrip("/") or None,
 )
 

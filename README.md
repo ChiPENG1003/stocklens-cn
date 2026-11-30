@@ -235,14 +235,14 @@ chmod 600 .env.local
 
 | 页面选项 | 本地配置项 | 服务端接口 |
 | --- | --- | --- |
-| ChatGPT（OpenAI） | `OPENAI_API_KEY` | OpenAI Responses |
-| Claude（Anthropic） | `ANTHROPIC_API_KEY` | Anthropic Messages |
-| DeepSeek | `DEEPSEEK_API_KEY` | DeepSeek Responses |
-| 豆包（火山方舟） | `ARK_API_KEY` | 火山方舟 Chat Completions |
+| ChatGPT（OpenAI） | `OPENAI_API_KEY` | Responses `POST /v1/responses` |
+| Claude（Anthropic） | `ANTHROPIC_API_KEY` | Messages `POST /v1/messages` |
+| DeepSeek | `DEEPSEEK_API_KEY` | Responses `POST /responses` |
+| 豆包（火山方舟） | `ARK_API_KEY` | Chat Completions `POST /api/v3/chat/completions` |
 
 要指定各供应商的模型，可在私有配置中分别使用 `STOCKLENS_OPENAI_MODEL`、`STOCKLENS_CLAUDE_MODEL`、`STOCKLENS_DEEPSEEK_MODEL`、`STOCKLENS_DOUBAO_MODEL`。其中方舟可按账号已开通的模型或推理接入点填写 ID。服务端 API 未指定 `modelId` 时，兼容配置使用 `STOCKLENS_LLM_PROVIDER` 和 `STOCKLENS_LLM_MODEL`。
 
-保存后启动或重启 `python3 -m stocklens.server`，再打开 <http://127.0.0.1:4173/>。Python 服务从仓库根目录读取 `.env.local`，平台注入的同名配置优先。页面默认使用 **内置解析**。选中在线模型时，服务器用配置的凭据发起一次验证请求。页面显示 **尚未配置**、**待检测**、**可用**或**不可用**，并在 **当前可用模型** 中列出内置解析和通过检测的模型。可以用 **重新检测** 更新当前模型的状态。若所选模型不可用，后端还会检查已配置的候选模型，供用户另选。
+保存后启动或重启 `python3 -m stocklens.server`，再打开 <http://127.0.0.1:4173/>。Python 服务从仓库根目录读取 `.env.local`，平台注入的同名配置优先。页面默认使用 **内置解析**。选中在线模型时，服务器用配置的凭据发起一次验证请求。页面显示 **尚未配置**、**待检测**、**可用**或**不可用**，并在 **当前可用模型** 中列出内置解析和通过检测的模型。可以用 **重新检测** 查询当前模型的状态，后端会短时缓存检测结果。若所选模型不可用，后端还会检查已配置的候选模型，供用户另选。
 
 模型可用后，可以用同一选择运行 **用 AI 辅助解析**、**用 AI 解读筛选依据** 和 **用 AI 解释名单变化**。**解析意图** 始终使用内置解析。切换模型时，现有筛选条件和结果继续保留。模型调用超时、拒答或返回无效内容时，工作台提示回退，并使用内置解析或筛选引擎整理的证据。
 
@@ -289,7 +289,8 @@ stocklens-cn/
 ├── stocklens/
 │   ├── intent_model.py       # 中文意图分类模型（AI）
 │   ├── intent.py             # 规则解析、语义映射、合规检查、条件校验
-│   ├── llm.py                # 两套服务端提示词与业务响应校验
+│   ├── llm.py                # 供应商协议、服务端提示词与响应校验
+│   ├── model_registry.py     # 模型目录、配置选择与可用性探测
 │   ├── assistance.py         # 组织待澄清片段与已验证证据
 │   ├── engine.py             # 确定性筛选引擎与证据生成
 │   ├── workbench.py          # 本地与浏览器共用的业务入口
