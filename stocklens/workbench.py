@@ -81,7 +81,7 @@ class Workbench:
     def screen_result(self, conditions):
         return run_screen(self.snapshot, conditions, as_of=self.as_of, snapshot_id=self.key)
 
-    def dispatch(self, method, payload=None):
+    def dispatch(self, method, payload=None, *, semantic_hints=None):
         if payload is None:
             payload = {}
         if not isinstance(payload, dict):
@@ -98,7 +98,7 @@ class Workbench:
                 text = payload.get("text")
                 if not isinstance(text, str):
                     raise WorkbenchError("请输入中文选股意图。")
-                intent = parse_intent(text)
+                intent = parse_intent(text, semantic_hints=semantic_hints)
                 intent["validation"] = validate_conditions(intent["conditions"])
                 return intent
             if method in {"runScreen", "checkMonitor"}:

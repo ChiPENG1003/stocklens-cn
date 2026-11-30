@@ -1,4 +1,4 @@
-import { createRuntime } from './runtime.js?v=industry-1'
+import { createRuntime } from './runtime.js?v=llm-1'
 
 const runtime = createRuntime()
 const byId = id => document.getElementById(id)
@@ -16,8 +16,10 @@ const tag = (text, status) => `<span class="status-badge is-${status}">${escapeH
 const state = {
   snapshot: null, metrics: {}, datasetError: '', loading: false, action: '',
   conditions: [],
-  intent: null, intentError: '', pending: new Set(), unsupportedConfirmed: false,
+  llmAvailable: false, intent: null, intentMode: '', intentError: '',
+  pending: new Set(), unsupportedConfirmed: false,
   screen: null, screenError: '', resultTab: 'matched', selected: new Set(), impact: null,
+  impactPrior: null, impactExplanation: null,
   checkingMonitor: null, monitorErrors: new Map(),
   dirty: false, sample: true, saved: restore('strategies'), monitors: restore('monitors')
 }
@@ -69,6 +71,7 @@ function showView(view) {
 function markChanged() {
   state.dirty = true
   state.sample = false
+  state.impactExplanation = null
   state.screenError = ''
   renderReadiness()
   renderResults()
@@ -93,6 +96,19 @@ function renderDataset() {
   byId('dataset-version').textContent = snapshot?.id ?? '—'
 }
 
+let capabilityCheck
+function checkLLMCapabilities() {
+  if (!runtime.capabilities || capabilityCheck) return
+  capabilityCheck = runtime.capabilities()
+    .then(result => { state.llmAvailable = result?.llmAvailable === true })
+    .catch(() => { state.llmAvailable = false })
+    .finally(() => {
+      capabilityCheck = null
+      renderReadiness()
+      renderResults()
+    })
+}
+
 async function loadDataset(initial = false) {
   if (isBusy()) return
   const previousId = state.snapshot?.id
@@ -102,7 +118,9 @@ async function loadDataset(initial = false) {
   renderDataset()
   renderReadiness()
   try {
-    const { snapshot, metrics, defaultConditions, defaultResult } = await (initial ? runtime.initialize() : runtime.refresh())
+    const { snapshot, metrics, defaultConditions, defaultResult, llmAvailable } =
+      await (initial ? runtime.initialize() : runtime.refresh())
+    if (typeof llmAvailable === 'boolean') state.llmAvailable = llmAvailable
     if (!snapshot?.id || !snapshot.asOf || !snapshot.stockCount || !Object.keys(metrics ?? {}).length) {
       throw new Error('返回的数据缺少快照标识、样本数量或指标定义。')
     }
@@ -112,6 +130,8 @@ async function loadDataset(initial = false) {
     if (previousId && previousId !== snapshot.id) {
       state.screen = null
       state.impact = null
+      state.impactPrior = null
+      state.impactExplanation = null
       state.selected.clear()
     }
     const initialResult = defaultResult?.result ?? defaultResult
@@ -123,6 +143,8 @@ async function loadDataset(initial = false) {
     state.snapshot = null
     state.screen = null
     state.impact = null
+    state.impactPrior = null
+    state.impactExplanation = null
     state.selected.clear()
     state.datasetError = error.name === 'TimeoutError' ? '读取超时，请重试。' : error.message || '无法访问数据文件。'
   } finally {
@@ -132,6 +154,7 @@ async function loadDataset(initial = false) {
     renderCollections()
     renderResults()
   }
+  if (state.snapshot) checkLLMCapabilities()
   if (initial && state.snapshot) {
     if (!state.screen) await executeScreen()
     else if (runtime.warmup) void runtime.warmup().catch(() => {})
@@ -143,6 +166,11 @@ function renderIntent() {
   const status = byId('intent-status')
   const intent = state.intent
   const box = byId('intent-clarifications')
+  byId('intent-mode').textContent = ({
+    llm: '本次使用 AI 辅助理解意图。请确认需要采用的筛选口径。',
+    fallback: 'AI 辅助未完成，本次已切换到内置解析。',
+    local: '本次由内置解析处理。'
+  })[state.intentMode] ?? ''
   status.className = 'intent-status'
   box.innerHTML = ''
   if (state.action === 'parse') {
@@ -171,7 +199,8 @@ function renderIntent() {
   box.innerHTML = questions.map(question => `
     <div class="clarification-card">
       <p><strong>${escapeHtml(question.phrase)}</strong> · ${escapeHtml(question.question)}</p>
-      ${question.model?.example ? `<p class="muted">模型参考表达「${escapeHtml(question.model.example)}」</p>` : ''}
+      ${question.semanticHint ? `<p class="muted">${escapeHtml(question.semanticHint)}</p>`
+        : question.model?.example ? `<p class="muted">模型参考表达「${escapeHtml(question.model.example)}」</p>` : ''}
       <div class="clarification-options">${question.options.map((option, index) =>
         `<button type="button" class="chip" data-question="${escapeHtml(question.id)}" data-choice="${index}">${escapeHtml(option.label)}</button>`).join('')}
         <button type="button" class="text-button" data-question="${escapeHtml(question.id)}" data-choice="skip">跳过</button>
@@ -190,15 +219,17 @@ function renderIntent() {
   }
 }
 
-async function applyIntent(text) {
-  if (!state.snapshot || isBusy()) return
+async function applyIntent(text, useLLM) {
+  if (!state.snapshot || isBusy() || (useLLM && !state.llmAvailable)) return
   state.action = 'parse'
+  state.intentMode = ''
   state.intentError = ''
   renderIntent()
   renderDataset()
   renderReadiness()
   try {
-    const intent = await runtime.parseIntent(text)
+    const intent = await runtime.parseIntent(text, useLLM)
+    if (useLLM) state.intentMode = intent.intentMode ?? 'local'
     state.conditions = intent.compliance?.blocked ? [] : intent.conditions.map(condition => ({ ...condition }))
     state.intent = intent
     state.pending = new Set(intent.clarifications.map(question => question.id))
@@ -296,6 +327,10 @@ function renderReadiness() {
   const editable = Boolean(state.snapshot && !isBusy())
   const enabled = editable && !issues.length && state.conditions.length > 0 && !blocked
   byId('intent-submit').disabled = !editable
+  const showAiIntent = Boolean(state.snapshot && state.llmAvailable)
+  byId('intent-ai-submit').hidden = !showAiIntent
+  byId('intent-ai-submit').disabled = !editable || !showAiIntent
+  byId('intent-ai-scope').hidden = !showAiIntent
   byId('intent-input').readOnly = state.action === 'parse'
   byId('intent-form').setAttribute('aria-busy', String(state.action === 'parse'))
   byId('condition-add').disabled = !editable || state.conditions.length >= 30
@@ -329,6 +364,7 @@ async function executeScreen() {
   const previous = state.screen
   const snapshotId = state.snapshot.id
   state.action = 'screen'
+  state.impactExplanation = null
   state.screenError = ''
   renderDataset()
   renderReadiness()
@@ -340,6 +376,7 @@ async function executeScreen() {
     if (!result.ok) throw new Error(messageOf(result.error))
     if (result.snapshotKey !== snapshotId) throw new Error('数据快照版本已改变，请重新读取数据')
     state.impact = impact?.baseline ? impact : null
+    state.impactPrior = state.impact ? previous?.conditions : null
     state.screen = result
     state.dirty = false
     state.resultTab = preferredResultTab(result)
@@ -380,6 +417,7 @@ function renderResults() {
   const summary = byId('result-summary')
   const impact = byId('impact-summary')
   impact.textContent = ''
+  renderImpactAssistant()
   const running = state.action === 'screen'
   const activity = running ? '正在运行筛选。' : state.screenError
   if (!result?.ok) {
@@ -469,6 +507,11 @@ function detail(stockSymbol) {
   byId('details-content').innerHTML = `
     <div class="detail-stock"><h3>${escapeHtml(row.name)} <span class="muted">${escapeHtml(row.symbol)}</span></h3>
       <p>${resultLabels[row.status]} · 数据快照 ${escapeHtml(state.screen.asOf)}</p></div>
+    ${state.llmAvailable ? `<section class="stock-assistant">
+      <button type="button" class="text-button" data-explain-stock="${escapeHtml(row.symbol)}" aria-describedby="stock-ai-scope">用 AI 解读筛选依据</button>
+      <p id="stock-ai-scope" class="assistant-scope">服务会根据该股票、已运行的条件和快照版本核对筛选依据，相关证据片段可能发送给已配置的模型。</p>
+      <div id="stock-ai-output" class="assistant-output" role="status"></div>
+    </section>` : ''}
     ${row.rules.map(({ condition, status, reason, reasonCode, evidence, source: directSource }) => {
       const source = directSource ?? state.screen.sources?.[evidence?.source]
       const raw = evidence?.raw
@@ -492,6 +535,89 @@ function detail(stockSymbol) {
       </section>`
     }).join('')}`
   byId('details-dialog').showModal()
+}
+
+function explainPayload(screen, question) {
+  return {
+    question, snapshotId: screen.snapshotKey,
+    conditions: evidenceConditions(screen.conditions)
+  }
+}
+
+function evidenceConditions(conditions) {
+  return conditions.map(({ id, metric, operator, threshold }) => ({ id, metric, operator, threshold }))
+}
+
+function renderAssistantOutput(target, entry) {
+  if (!entry || entry.loading || entry.error) {
+    target.textContent = entry?.loading ? '正在整理筛选依据…' : entry?.error ?? ''
+    return
+  }
+  const mode = ({
+    llm: 'AI 辅助解读',
+    fallback: 'AI 解读未完成，以下为筛选引擎整理的依据',
+    local: '筛选引擎整理的依据'
+  })[entry.mode] ?? '筛选依据'
+  const facts = Array.isArray(entry.facts) ? entry.facts.filter(fact => typeof fact?.text === 'string') : []
+  target.innerHTML = `<p class="assistant-mode">${escapeHtml(mode)}</p>
+    <p>${escapeHtml(entry.explanation)}</p>
+    ${facts.length ? `<details><summary>查看解读引用的证据</summary><ul>
+      ${facts.map(fact => `<li>${escapeHtml(fact.text)}</li>`).join('')}
+    </ul></details>` : ''}`
+}
+
+function renderImpactAssistant() {
+  const section = byId('impact-assistant')
+  section.hidden = !state.llmAvailable || !state.impact?.changed || !state.impactPrior ||
+    state.dirty || state.loading || Boolean(state.action === 'screen' || state.screenError)
+  byId('impact-ai').disabled = Boolean(state.impactExplanation?.loading)
+  renderAssistantOutput(byId('impact-ai-output'), state.impactExplanation)
+}
+
+async function explainImpact() {
+  if (byId('impact-assistant').hidden || state.impactExplanation?.loading) return
+  const request = { loading: true }
+  state.impactExplanation = request
+  renderImpactAssistant()
+  const payload = {
+    ...explainPayload(state.screen, '与上次筛选相比，哪些股票的筛选状态改变了，依据是什么？'),
+    previousConditions: evidenceConditions(state.impactPrior)
+  }
+  try {
+    const explanation = await runtime.explainEvidence(payload)
+    if (state.impactExplanation === request) state.impactExplanation = explanation
+  } catch (error) {
+    if (state.impactExplanation === request) state.impactExplanation = {
+      error: `暂时无法解读：${messageOf(error)} 上方仍可查看筛选引擎的名单变化。`
+    }
+  } finally {
+    renderImpactAssistant()
+  }
+}
+
+async function explainStock(button) {
+  const stockId = button.dataset.explainStock
+  const screen = state.screen
+  const row = screen?.rows.find(item => item.symbol === stockId)
+  if (!state.llmAvailable || !row || button.disabled) return
+  const questions = {
+    matched: '这只股票为什么入选？',
+    excluded: '这只股票为什么被排除？',
+    unknown: '这只股票为什么无法判定？'
+  }
+  const target = byId('stock-ai-output')
+  button.disabled = true
+  renderAssistantOutput(target, { loading: true })
+  try {
+    const explanation = await runtime.explainEvidence({ ...explainPayload(screen, questions[row.status]), stockId })
+    if (screen === state.screen) renderAssistantOutput(target, explanation)
+  } catch (error) {
+    if (screen === state.screen) renderAssistantOutput(target, {
+      error: `暂时无法解读：${messageOf(error)} 下方仍可逐项查看原始筛选依据。`
+    })
+  } finally {
+    button.disabled = false
+  }
 }
 
 function compareStocks() {
@@ -585,7 +711,7 @@ async function checkMonitor(item) {
 
 byId('intent-form').addEventListener('submit', event => {
   event.preventDefault()
-  void applyIntent(byId('intent-input').value)
+  void applyIntent(byId('intent-input').value, event.submitter?.id === 'intent-ai-submit')
 })
 byId('intent-examples').addEventListener('click', event => {
   const value = event.target.closest('[data-intent]')?.dataset.intent
@@ -690,6 +816,7 @@ for (const [list, key] of [['saved-list', 'saved'], ['monitor-list', 'monitors']
     }
     if (open && !isBusy()) {
       state.intent = null
+      state.intentMode = ''
       state.intentError = ''
       state.pending.clear()
       byId('intent-input').value = ''
@@ -710,6 +837,11 @@ byId('monitor-create').addEventListener('click', () => storeStrategy(true))
 byId('compare-open').addEventListener('click', compareStocks)
 byId('compare-close').addEventListener('click', () => byId('compare-dialog').close())
 byId('details-close').addEventListener('click', () => byId('details-dialog').close())
+byId('details-content').addEventListener('click', event => {
+  const button = event.target.closest('[data-explain-stock]')
+  if (button) void explainStock(button)
+})
+byId('impact-ai').addEventListener('click', () => void explainImpact())
 
 renderConditions()
 renderCollections()

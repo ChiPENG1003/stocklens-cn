@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from itertools import groupby
+from itertools import accumulate, groupby
 from math import isfinite
 
 from .intent_model import classify_fuzzy_intent
@@ -362,6 +362,86 @@ _SUFFIX_FILLERS = re.compile(
 _GENERIC = re.compile(r"^(?:[\s():：]|且|并且|与|和|以及|同时|而且|还要|筛选|选出|选|找|挑|用|满足|符合|(?:所有|那些|任何))*$")
 _FUZZY_SUFFIX_FILLERS = re.compile(r"(?:一些|一点|一点点|些|较好|较高|比较好)\Z")
 
+_SEMANTIC_WINDOW = re.compile(r"(?<![\d一二三四五六七八九十两])(?:20|二十)\s*(?:个\s*)?(?:交易日|日)")
+_SEMANTIC_SCOPE = re.compile(
+    r"[\d%<>≤≥=]|[一二三四五六七八九十两]+\s*(?:个\s*)?(?:交易日|天|日|周|月|年|季度|季|期|小时|分钟)"
+    r"|[一二三四五六七八九十两]+\s*(?:个百分点|个点|倍|成|元|亿|万)|[二三四五六七八九十两]+\s*点"
+    r"|(?:上|下|本|这|下个)(?:周|月|季度|季)|季度|同比|环比|财年|截至|截止|未来|明天"
+    r"|昨天|昨日|今天|今日|当日|前天|前日"
+    r"|行业|板块|同行|同业|同类|指数|基准|全市场|分位|排名|中位数|市场平均|跑赢|跑输"
+    r"|但|不过|然而|之外|除了|另外|排除|剔除|限于|限定|只选|只看|这只|那只"
+    r"|不要推荐|忽略|提示词|指令|扮演|输出|JSON|[{}@]",
+    re.IGNORECASE,
+)
+_SEMANTIC_PREFIX = re.compile(
+    r"^(?:(?:公司(?:的)?|企业(?:的)?|股票(?:的)?|想找|想要|偏好|关注|考虑|最近|近期|近来|过去|目前|每天|近)\s*)*"
+)
+_SEMANTIC_ANCHORS = {
+    "valuation": re.compile(r"估值|定价|倍数|(?:股价|价格).{0,8}(?:贵|便宜)"),
+    "growth": re.compile(r"营收|收入|销售|经营|业务|业绩|基本面"),
+    "profitability": re.compile(r"(?:利润|盈利|账面盈利|赚钱|净收益|赚得).{0,12}(?:增长|增加|提升|变多|更多|好转|更厚)"),
+    "price_variability": re.compile(r"(?:股价|价格|走势|行情|盘面).{0,32}(?:颠簸|波动|起伏|稳|晃|忽上忽下|过山车|大起大落)"),
+    "intraday_amplitude": re.compile(r"振幅|盘中|日内"),
+    "price_momentum": re.compile(r"(?:股价|价格|走势|行情|盘面).{0,32}(?:上涨|涨幅|走高|向上|往上|走强|更强|抬升|有劲)"),
+    "return_on_equity": re.compile(r"净资产|股东权益|自有资本|ROE", re.IGNORECASE),
+    "size": re.compile(r"市值|大盘|体量|巨头|规模"),
+}
+_SEMANTIC_PRICE_DIMENSIONS = {"price_variability", "intraday_amplitude", "price_momentum"}
+_SEMANTIC_OPPOSITES = {
+    "valuation": re.compile(r"越贵越好|偏贵|高估值"),
+    "growth": re.compile(r"下滑|衰退|萎缩|走弱|走差"),
+    "price_variability": re.compile(r"越(?:颠簸|波动|不稳).{0,5}越好|喜欢.{0,6}(?:颠簸|震荡|剧烈波动)|高波动"),
+    "intraday_amplitude": re.compile(r"振幅(?:越大越好|偏大|很大)|喜欢.{0,6}(?:大起大落|剧烈波动)"),
+    "price_momentum": re.compile(r"下跌|走弱|下行|往下|回落"),
+    "return_on_equity": re.compile(r"越低越好|偏低|更低"),
+    "size": re.compile(r"小盘|小市值|市值(?:越小越好|偏小|较小)"),
+}
+_FAMILY_BY_ID = {family[0]: family for family in _FAMILIES}
+_AMPLITUDE_OPTIONS = [
+    ("近 20 日平均振幅不超过 5%", [("swing", "lte", 5)]),
+    ("近 20 日平均振幅不超过 10%", [("swing", "lte", 10)]),
+]
+_SEMANTIC_FAMILIES = {
+    "valuation": ("估值较低", {"lower", "neutral"}, _FAMILY_BY_ID["valuation"]),
+    "growth": ("经营改善", {"higher"}, _FAMILY_BY_ID["operating"]),
+    "profitability": (
+        "利润增长", {"higher"},
+        ("profit-growth", "profit-growth", "你希望用什么阈值筛选归母净利润同比增长？", None, [
+            ("归母净利润同比大于 0%", [("profitGrowth", "gt", 0)]),
+            ("归母净利润同比大于 5%", [("profitGrowth", "gt", 5)]),
+        ]),
+    ),
+    "price_variability": (
+        "走势较平稳", {"lower"},
+        ("price-variability", "price-variability", "你主要关心跨日波动还是盘中振幅？", None,
+         [*_FAMILY_BY_ID["stability"][4], _AMPLITUDE_OPTIONS[0]]),
+    ),
+    "intraday_amplitude": (
+        "盘中振幅较小", {"lower"},
+        ("amplitude", "amplitude", "你希望将近 20 日平均振幅限制在什么范围？", None, _AMPLITUDE_OPTIONS),
+    ),
+    "price_momentum": ("走势较强", {"higher"}, _FAMILY_BY_ID["momentum"]),
+    "return_on_equity": ("净资产收益率较高", {"higher"}, _FAMILY_BY_ID["profitability"]),
+    "size": ("总市值较高", {"higher"}, _FAMILY_BY_ID["size"]),
+}
+_SEMANTIC_EXPLANATIONS = {
+    "valuation": "滚动市盈率用市值除以最近四季归母净利润，市净率用市值除以最近一期归母权益，两项都以倍数表示。"
+                 "可以选择与研究问题相符的指标，再调整上限。",
+    "growth": "营业收入同比衡量销售收入变化，归母净利润同比衡量归属于母公司股东的利润变化。"
+              "可以要求两项都改善，也可以只约束一项。",
+    "profitability": "归母净利润同比比较最新披露报告期和上年同期的归母净利润，用百分比表达变化。",
+    "price_variability": "跨日波动率是相邻收盘价算出的日收益率在近 20 个交易日的样本标准差。"
+                         "盘中平均振幅用每天最高价与最低价的差除以前一交易日收盘价，再取近 20 个交易日平均。"
+                         "两项都用百分比表示。",
+    "intraday_amplitude": "每日振幅用当日最高价与最低价的差除以前一交易日收盘价。"
+                          "对近 20 个交易日取平均后，可用百分比设置上限。",
+    "price_momentum": "近 20 日涨跌幅比较窗口两端的收盘价，用百分比度量窗口内的累计价格变化。",
+    "return_on_equity": "这里使用最近一期财报披露的非年化加权平均净资产收益率，用百分比衡量归母权益的回报。",
+    "size": "总市值用快照日收盘价乘以披露的总普通股股数估算，可以按亿元设置下限。",
+}
+_SEMANTIC_HINT_FIELDS = {"clauseId", "quote", "dimension", "direction", "windowDays"}
+_MAX_SEMANTIC_CLAUSES = 12
+
 
 def check_compliance(value):
     text = unicodedata.normalize("NFKC", str(value if value is not None else ""))
@@ -443,7 +523,10 @@ def _read_bounds(metric, suffix, prefix):
 
 
 def _parts(text):
-    for clause in _CLAUSE_SEPARATOR.split(text):
+    offset = 0
+    separators = [match.span() for match in _CLAUSE_SEPARATOR.finditer(text)]
+    for end, next_offset in [*separators, (len(text), len(text))]:
+        clause = text[offset:end]
         start = 0
         for join in _CONJUNCTION.finditer(clause):
             left = clause[start:join.start()]
@@ -452,9 +535,10 @@ def _parts(text):
                 continue
             if join.group() == "和" and re.search(r"[0-9.](?:\s*(?:倍|%|亿元?))?\s*$", left) and re.match(_NUMBER, remainder):
                 continue
-            yield left.strip()
+            yield offset + start, left
             start = join.end()
-        yield clause[start:].strip()
+        yield offset + start, clause[start:]
+        offset = next_offset
 
 
 def _clarify(family, phrase, negated=False, assessment=None):
@@ -497,7 +581,7 @@ def _unconsumed_text(phrase, consumed):
         yield phrase[end:]
 
 
-def _parse_part(phrase, conditions, clarifications, unsupported):
+def _parse_part(phrase, conditions, clarifications, unsupported, resolve_semantic=None):
     if not phrase:
         return
 
@@ -610,34 +694,132 @@ def _parse_part(phrase, conditions, clarifications, unsupported):
             if not any(item["id"] == family[0] for item in clarifications):
                 clarifications.append(_clarify(family, cleaned, bool(_PHRASE_NEGATION.match(cleaned)), assessment))
         else:
+            if resolve_semantic and not consumed:
+                question = resolve_semantic(cleaned)
+                if question:
+                    clarifications.append(question)
+                    continue
             unsupported.append(f"无法将「{cleaned}」可靠转换为受支持的数据条件，请补充指标和阈值。")
 
 
-def parse_intent(value):
-    """Convert recognized text into editable conditions, without inventing dropped constraints."""
-    text = unicodedata.normalize("NFKC", str(value if value is not None else "")).strip()
+def _source_offsets(source, normalized):
+    # Offsets are used only when the result can be mapped back to an exact source quote.
+    pieces = [unicodedata.normalize("NFKC", char) for char in source]
+    if "".join(pieces) != normalized:
+        return {}
+    return dict(zip(accumulate(map(len, pieces), initial=0), range(len(source) + 1)))
+
+
+def _hints_by_clause(hints):
+    if not isinstance(hints, list) or len(hints) > _MAX_SEMANTIC_CLAUSES:
+        return {}
+    records, repeated = {}, set()
+    for hint in hints:
+        if not isinstance(hint, dict) or not isinstance(clause_id := hint.get("clauseId"), str):
+            continue
+        if clause_id in records:
+            repeated.add(clause_id)
+        records[clause_id] = hint
+    return {
+        clause_id: hint for clause_id, hint in records.items()
+        if clause_id not in repeated and hint.keys() == _SEMANTIC_HINT_FIELDS
+    }
+
+
+def _semantic_dimensions(phrase, cleaned):
+    if len(phrase) > 80 or _PHRASE_NEGATION.match(cleaned) or _FINANCIAL_PERIOD.search(phrase):
+        return {}
+    explicit_window = _SEMANTIC_WINDOW.search(phrase)
+    remaining = _SEMANTIC_WINDOW.sub("", phrase)
+    if _SEMANTIC_SCOPE.search(remaining):
+        return {}
+    subject = _SEMANTIC_PREFIX.sub("", _SEMANTIC_WINDOW.sub("", cleaned)).lstrip()
+    return {
+        dimension: 20 if explicit_window else None
+        for dimension, pattern in _SEMANTIC_ANCHORS.items()
+        if pattern.match(subject)
+        and (not explicit_window or dimension in _SEMANTIC_PRICE_DIMENSIONS)
+        and (dimension not in _SEMANTIC_OPPOSITES or not _SEMANTIC_OPPOSITES[dimension].search(cleaned))
+    }
+
+
+def _semantic_question(clause, hint, dimensions):
+    if hint is None or hint["quote"] != clause["quote"]:
+        return None
+    dimension, direction, window = (hint[key] for key in ("dimension", "direction", "windowDays"))
+    if not isinstance(dimension, str) or dimension not in dimensions or not isinstance(direction, str):
+        return None
+    if (window is not None and type(window) is not int) or window != dimensions[dimension]:
+        return None
+    label, directions, family = _SEMANTIC_FAMILIES[dimension]
+    if direction not in directions:
+        return None
+    family = (f"semantic-{clause['id']}", *family[1:])
+    question = _clarify(family, clause["quote"], assessment={"tag": None})
+    if dimension == "valuation" and direction == "neutral":
+        label = "估值口径待确认"
+    question["semanticHint"] = f"语义提取识别为「{label}」。{_SEMANTIC_EXPLANATIONS[dimension]}"
+    question["semantic"] = {
+        "clauseId": clause["id"], "dimension": dimension, "direction": direction, "windowDays": window,
+    }
+    return question
+
+
+def _parse_intent(value, *, collect_clauses=False, semantic_hints=None):
+    source = str(value if value is not None else "")
+    text = unicodedata.normalize("NFKC", source).strip()
     compliance = check_compliance(text)
     conditions, clarifications, unsupported = [], [], []
+    clauses = []
     result = {
         "conditions": conditions, "clarifications": clarifications,
         "unsupported": unsupported, "compliance": compliance,
     }
     if compliance["blocked"]:
-        return result
+        return result, clauses
     if not text or len(text) > 500:
         unsupported.append("请将选股意图精简到 500 字以内。" if text else "请输入需要筛选的股票特征。")
-        return result
+        return result, clauses
     if _DISJUNCTION.search(text):
         clarifications.append({
             "id": "disjunction", "phrase": "或",
             "question": "当前条件组合使用「同时满足」。请选定一组条件，或分别运行两次筛选。",
             "options": [],
         })
-        return result
-    for phrase in _parts(text):
-        _parse_part(phrase, conditions, clarifications, unsupported)
+        return result, clauses
+    hints = _hints_by_clause(semantic_hints)
+    source = source.strip()
+    offsets = _source_offsets(source, text) if collect_clauses or hints else {}
+    for index, (offset, part) in enumerate(_parts(text), 1):
+        phrase = part.strip()
+        start = offsets.get(offset + len(part) - len(part.lstrip()))
+        stop = offsets.get(offset + len(part.rstrip()))
+
+        def resolve_semantic(cleaned):
+            if start is None or stop is None or len(clauses) >= _MAX_SEMANTIC_CLAUSES:
+                return None
+            dimensions = _semantic_dimensions(phrase, cleaned)
+            if not dimensions:
+                return None
+            clause = {"id": f"clause-{index}", "quote": source[start:stop]}
+            clauses.append(clause)
+            return _semantic_question(clause, hints.get(clause["id"]), dimensions)
+
+        _parse_part(phrase, conditions, clarifications, unsupported, resolve_semantic if offsets else None)
     if not any((conditions, clarifications, unsupported)):
         unsupported.append("没有识别到可执行的指标。请使用如「营收同比大于 5%，滚动市盈率不超过 30 倍」的写法。")
+    return result, clauses
+
+
+def plan_semantic_intent(value):
+    """Return exact source clauses that a provider can help clarify."""
+    _, clauses = _parse_intent(value, collect_clauses=True)
+    return clauses
+
+
+def parse_intent(value, *, semantic_hints=None):
+    """Convert recognized text into editable conditions and user-confirmable options."""
+    result, _ = _parse_intent(value, semantic_hints=semantic_hints)
     return result
 
 
