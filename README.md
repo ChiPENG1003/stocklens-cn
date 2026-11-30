@@ -13,8 +13,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%2B-62d9ac?style=flat-square&labelColor=1b2533" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-%E4%BB%85%E6%A0%87%E5%87%86%E5%BA%93-62d9ac?style=flat-square&labelColor=1b2533" alt="运行时依赖：仅标准库">
-  <img src="https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-41%20%E9%A1%B9%E9%80%9A%E8%BF%87-62d9ac?style=flat-square&labelColor=1b2533" alt="测试：41 项通过">
-  <img src="https://img.shields.io/badge/API%20Key-%E6%97%A0%E9%9C%80-62d9ac?style=flat-square&labelColor=1b2533" alt="API Key：无需">
+  <img src="https://img.shields.io/badge/%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%BC%8F-%E6%97%A0%E9%9C%80%E5%AF%86%E9%92%A5-62d9ac?style=flat-square&labelColor=1b2533" alt="基础模式无需密钥">
+  <img src="https://img.shields.io/badge/LLM-OpenAI%20Responses%20%C2%B7%20%E5%8F%AF%E9%80%89-62d9ac?style=flat-square&labelColor=1b2533" alt="可选的 OpenAI 模型辅助">
   <img src="https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%BF%AB%E7%85%A7-2026--11--27-f1bf77?style=flat-square&labelColor=1b2533" alt="数据快照：2026-11-27">
 </p>
 
@@ -100,6 +100,12 @@
   <img src="docs/readme-assets/screenshots/compare.png" width="70%" alt="两只股票的指标并排对比">
 </p>
 
+### 体验模型辅助
+
+[启用服务端模型](#启用服务端模型)后，输入「营收同比超过 5%，股价每天走得不那么颠簸」，点击 **用 AI 辅助解析**。明确的营收条件会保留。服务端只把待澄清的股价短语送给 OpenAI，得到有效的走势波动语义信号后，程序会提供近 20 日波动率口径供选择。选中口径后，仍可编辑阈值再运行筛选。
+
+在任一股票的 **查看依据** 中，可点 **用 AI 解读筛选依据**，让模型从已核对的逐条判定中挑出相关证据。调整阈值并重新筛选后，出现名单变化时可点 **用 AI 解释名单变化**。证据正文的数值与日期来自筛选引擎。公开演示链接默认使用内置解析。
+
 ## 出问题时，不假装正常
 
 金融筛选最怕的是缺了数据还给出“通过”。择股把下面三种情况都放在明处：
@@ -139,21 +145,23 @@
 - **模糊词不自动填阈值。** “估值合理”可以是 PE ≤ 20，也可以是 PB ≤ 3。自动填一个数等于替用户改了意图，所以这里只给候选口径，由用户点选或跳过。明确写出的数值条件（“市盈率低于 20 倍”）则直接进入条件区。
 - **“无法判定”单独成一类。** 把缺数据的股票并进“排除”会掩盖数据问题，并进“入选”更危险。单独列出来，用户才知道哪些结论还不能下。
 - **阈值影响只在同一份快照上比较。** 如果数据和条件同时变了，名单的变化就说不清是哪个造成的。工作台只在数据版本（SHA-256 指纹）相同时解释阈值变化，监控复查则明确标注数据日期和版本。
-- **运行时不调用大模型。** 意图识别用的是本地中文 n-gram 分类模型，筛选是纯规则计算。好处是结果可复现、不需要 API Key，也不会凭空编出数值。代价是能识别的说法有限，没覆盖的会如实提示。
-- **一份 Python 代码，两种部署。** 本地以 WSGI 服务运行；公开网页把同一套 Python 放进浏览器 Web Worker（Pyodide 0.29.3）里执行。打开链接就能用，不需要后端服务器。
+- **把模型辅助放在筛选前后。** 模型帮助理解内置解析未覆盖的说法，也能帮用户定位筛选证据。系统仍按原句提取明确条件，模型辅助给出的口径须经用户确认。
+- **同一套筛选代码支持两种运行环境。** 本地使用 Python WSGI 服务，公开网页在浏览器 Web Worker 中使用 Pyodide 0.29.3。配置可选的模型服务后，网页会在用户点击时发出辅助请求。
 
 ## AI、筛选引擎与数据的职责边界
 
 <p align="center">
-  <img src="docs/readme-assets/architecture.svg" width="100%" alt="职责边界：合规闸门 → 意图解析；意图模型只提出口径，筛选引擎负责计算，数据快照提供证据">
+  <img src="docs/readme-assets/architecture.svg" width="100%" alt="基础筛选流程：先识别意图，再由用户确认口径，筛选引擎依快照生成证据">
 </p>
 
-| 环节 | 负责什么 | 不负责什么 |
-| --- | --- | --- |
-| 意图模型（AI）<br><sub>`stocklens/intent_model.py`</sub> | 把模糊短语归入意图类别（增长、估值、稳定、动量、ROE、规模等），给出候选口径；区分度不足时弃权 | 不提供任何股价或财务数值，不做排序、预测或交易动作。相似度只表示短语接近程度，没有经过概率校准 |
-| 规则解析与校验<br><sub>`stocklens/intent.py`</sub> | 提取明确的指标、比较符、数值和单位；识别合规风险、未支持的指标和逻辑；检查同一指标的取值区间是否矛盾 | 不自行补全无法识别的部分，会把它们列为“未转换的意图” |
-| 筛选引擎<br><sub>`stocklens/engine.py`</sub> | 在同一份快照上逐股计算 AND 条件，每条规则输出值、阈值、判定和原因；校验单位、数据时效和派生指标依赖的来源 | 不填默认值，不猜缺失数据 |
-| 数据快照<br><sub>`data/snapshot.json`</sub> | 提供字段原值、单位、统计窗口、交易日 / 报告期 / 披露日，以及来源 URL | 不做实时行情 |
+| 环节 | 输入与产出 |
+| --- | --- |
+| 内置意图模型<br><sub>`stocklens/intent_model.py`</sub> | 用中文字符 n-gram 对标注短语做相似度匹配，必要时弃权。匹配分数表示文本相似度。 |
+| LLM 意图代理<br><sub>`stocklens/llm.py`</sub> | 可选。接收合规检查后仍待澄清的片段，返回原句片段、类别、方向与用户给出的时间窗。 |
+| 规则解析与分类校验<br><sub>`stocklens/intent.py`</sub> | 提取明确的指标、比较符、数值和单位。核对模型返回的片段与语义，再将可用标签映射到待用户确认的口径。检查冲突、未覆盖范围和合规边界。 |
+| 筛选引擎<br><sub>`stocklens/engine.py`</sub> | 在同一份快照上逐股计算 AND 条件。每条规则输出值、阈值、判定与原因，并核对单位、数据时效及派生指标依赖的来源。 |
+| LLM 证据代理<br><sub>`stocklens/llm.py`</sub> | 可选。使用独立提示词，从服务端重算后提供的证据中选择已有 ID。工作台用这些 ID 显示已验证的摘要。 |
+| 数据快照<br><sub>`data/snapshot.json`</sub> | 提供历史字段原值、单位、统计窗口、交易日、报告期、披露日和来源链接。 |
 
 ## 支持的筛选条件
 
@@ -188,7 +196,7 @@
 
 ## 快速开始
 
-只需要 Python 3.11+。不用安装第三方包，也不用配置 API Key。
+基础模式使用 Python 3.11+ 标准库，直接启动即可。
 
 ```sh
 git clone https://github.com/ChiPENG1003/stocklens-cn.git
@@ -205,26 +213,57 @@ python3 -m stocklens.server
 | `HOST` | `127.0.0.1` | 本地服务监听地址 |
 | `PORT` | `4173` | 本地服务端口 |
 | `STOCKLENS_SNAPSHOT` | `data/snapshot.json` | 指定你持有授权的同格式快照文件。会经过同一套来源与口径校验，只对本地服务生效 |
+| `OPENAI_API_KEY` | 未设置 | 启用模型辅助，凭据由 Python 服务读取 |
+| `STOCKLENS_LLM_MODEL` | `gpt-4.1-mini` | Responses API 使用的、支持结构化输出的模型 |
+| `STOCKLENS_LLM_ALLOWED_ORIGIN` | 未设置 | 允许跨域访问模型辅助接口的单个网页来源，例如 `https://chipeng1003.github.io` |
+
+指定其他快照的启动方式如下。
 
 ```sh
 STOCKLENS_SNAPSHOT=/path/to/snapshot.json python3 -m stocklens.server
 ```
 
-### 接口
+### 启用服务端模型
 
-网页通过同源 `POST /api/workbench` 调用 Python 服务，请求体包含操作名 `method` 和参数 `payload`：
+在本地终端临时输入你自己的 API 密钥并启动服务。输入不回显，密钥仅在子 shell 和服务进程的环境中使用。
 
 ```sh
-curl -X POST http://127.0.0.1:4173/api/workbench \
-  -d '{"method":"parseIntent","payload":{"text":"市盈率低于20倍"}}'
+(
+  printf 'OpenAI API key: '
+  IFS= read -r -s OPENAI_API_KEY
+  printf '\n'
+  export OPENAI_API_KEY
+  python3 -m stocklens.server
+)
 ```
 
-可用操作：`initialize`、`refresh`（重新读取快照）、`parseIntent`、`runScreen`、`checkMonitor`。
+打开 <http://127.0.0.1:4173/>。配置密钥后，意图框会显示 **用 AI 辅助解析**。模型请求通过 Python 发送到 OpenAI Responses API，使用结构化输出。超时或返回无效内容时，工作台使用内置解析或引擎整理的证据，并提示本次回退。
+
+如需让 GitHub Pages 调用模型服务，将 Python 服务部署在 HTTPS 地址，设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，并在发布的 `index.html` 中将 `stocklens-llm-api-base` 的 `content` 填为服务基地址，例如 `https://stocklens.example.com`。两侧须使用相同数据快照，网页会把路径 `/api/workbench` 拼接到该地址。密钥通过部署环境变量注入 Python 服务。
+
+### 接口
+
+工作台通过 `POST /api/workbench` 发送操作名 `method` 和参数 `payload`。本地确认配置和试跑方式如下。
+
+```sh
+curl -sS http://127.0.0.1:4173/api/workbench \
+  -H 'Content-Type: application/json' -d '{"method":"capabilities"}'
+curl -sS http://127.0.0.1:4173/api/workbench \
+  -H 'Content-Type: application/json' \
+  -d '{"method":"parseIntent","payload":{"text":"营收同比超过 5%，股价每天走得不那么颠簸","useLLM":true}}'
+```
+
+| 操作 | 用法 |
+| --- | --- |
+| `capabilities` | 返回 `llmAvailable`，表示服务已配置模型 |
+| `parseIntent` | `payload.text` 为选股意图，传入 `useLLM: true` 请求辅助解析。返回的 `intentMode` 记录本次采用的模式 |
+| `explainEvidence` | 传入 `question`、已运行的 `conditions` 和 `snapshotId`。逐股解释传 `stockId`，比较两次筛选传 `previousConditions`。返回 `mode`、`explanation` 和已验证的 `facts` |
+| `initialize`、`refresh`、`runScreen`、`checkMonitor` | 获取工作台数据、重读快照、运行筛选与复查监控 |
 
 ### 测试与构建
 
 ```sh
-python3 -m unittest discover -s tests -v   # 41 项回归测试
+python3 -m unittest discover -s tests -v   # 主链路与模型接口回归测试
 python3 scripts/build.py                   # 生成静态站点到 dist/
 python3 scripts/build.py --bootstrap-only  # 只更新首页预计算示例 data/bootstrap.json
 ```
@@ -243,7 +282,9 @@ stocklens-cn/
 │   └── styles.css
 ├── stocklens/
 │   ├── intent_model.py       # 中文意图分类模型（AI）
-│   ├── intent.py             # 规则解析、合规检查、条件校验
+│   ├── intent.py             # 规则解析、语义映射、合规检查、条件校验
+│   ├── llm.py                # 服务端 OpenAI 客户端与两套提示词
+│   ├── assistance.py         # 组织待澄清片段与已验证证据
 │   ├── engine.py             # 确定性筛选引擎与证据生成
 │   ├── workbench.py          # 本地与浏览器共用的业务入口
 │   └── server.py             # 本地 WSGI 服务
@@ -251,7 +292,7 @@ stocklens-cn/
 │   ├── snapshot.json         # 2026-11-27 数据快照
 │   ├── bootstrap.json        # 首页预计算示例
 │   └── SOURCES.md            # 数据来源、字段口径与复算方法
-├── tests/                    # 41 项单元与主链路测试
+├── tests/                    # 单元、主链路及模型接口测试
 ├── scripts/build.py          # 静态站点构建
 └── docs/
     ├── TESTING.md            # 测试说明
@@ -260,14 +301,15 @@ stocklens-cn/
 
 ## 测试
 
-41 项自动化测试覆盖主链路、数据异常和合规边界：
+60 项自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，真实请求联测需要配置服务端 API 密钥。
 
 | 测试文件 | 覆盖内容 |
 | --- | --- |
 | `test_intent.py` | 澄清、条件结构化、单位、取值冲突、未覆盖范围、OR 语义、合规拦截 |
 | `test_intent_model.py` | 独立释义样本、弃权边界、分类输出约束 |
+| `test_llm_provider.py`、`test_llm_intent.py` | 两套模型协议、片段校验、受支持口径、无效响应 |
 | `test_engine.py` | 比较符边界、时点、单位、缺失、过期、依赖来源失败、阈值变化 |
-| `test_runtime.py` | 原生 API、浏览器入口的数据传递、异常快照、版本与名单差异 |
+| `test_runtime.py` | 本地 API、模型启用与回退、证据重算、跨域来源、快照版本和名单差异 |
 | `test_snapshot.py` | 来源与可用日期、估值和走势复算、冲突字段 |
 | `test_workflow.py` | 真实快照上确认意图后筛选、阈值影响、判定精度、无法判定 |
 
