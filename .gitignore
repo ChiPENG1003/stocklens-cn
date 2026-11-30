@@ -1,7 +1,9 @@
 dist/
 node_modules/
+# Keep local credentials private and track the empty root placeholder.
 .env
 .env.*
+!/.env
 .DS_Store
 *.log
 __pycache__/

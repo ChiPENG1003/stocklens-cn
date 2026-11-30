@@ -1,6 +1,8 @@
 from io import BytesIO
 import json
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
@@ -39,17 +41,29 @@ def envelope(value=None, *, status="completed", content=None):
 class OpenAIProviderTests(unittest.TestCase):
     def client_for(self, raw):
         opener = Mock(return_value=BytesIO(raw))
-        return OpenAIClient("unit-test-key-not-real", opener=opener), opener
+        return OpenAIClient("", opener=opener), opener
 
-    def test_environment_is_opt_in(self):
-        with patch.dict(os.environ, {}, clear=True):
+    def test_missing_and_empty_configuration_leave_the_llm_disabled(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True):
+            path = Path(folder) / ".env.local"
             self.assertIsNone(OpenAIClient.from_environment())
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "  "}, clear=True):
-            self.assertIsNone(OpenAIClient.from_environment())
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}, clear=True):
-            self.assertEqual(OpenAIClient.from_environment().model, DEFAULT_MODEL)
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "STOCKLENS_LLM_MODEL": " gpt-test "}, clear=True):
-            self.assertEqual(OpenAIClient.from_environment().model, "gpt-test")
+            self.assertIsNone(OpenAIClient.from_environment(dotenv_path=path))
+            path.write_text('# Local settings\nOPENAI_API_KEY="" # unset\n', encoding="utf-8")
+            self.assertIsNone(OpenAIClient.from_environment(dotenv_path=path))
+            self.assertNotIn("OPENAI_API_KEY", os.environ)
+
+    def test_env_override_skips_reading_local_config(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}, clear=True):
+            with patch("stocklens.llm._read_local_api_key") as local:
+                self.assertIsNone(OpenAIClient.from_environment(dotenv_path=Path(".env.local")))
+            local.assert_not_called()
+
+    def test_malformed_local_config_has_a_path_and_line_number_in_its_error(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True):
+            path = Path(folder) / ".env.local"
+            path.write_text('OPENAI_API_KEY="\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"\.env\.local 第 1 行"):
+                OpenAIClient.from_environment(dotenv_path=path)
 
     def test_intent_sends_only_grounded_clauses_and_requests_strict_schema(self):
         client, opener = self.client_for(envelope({"annotations": [ANNOTATION]}))
@@ -59,14 +73,13 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertEqual(opener.call_args.kwargs["timeout"], DEFAULT_TIMEOUT)
         self.assertEqual(request.full_url, RESPONSES_URL)
         self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(request.get_header("Authorization"), "Bearer unit-test-key-not-real")
+        self.assertEqual(request.get_header("Authorization"), "Bearer ")
         self.assertEqual(request.get_header("Content-type"), "application/json")
         body = json.loads(request.data)
         self.assertEqual(body["model"], DEFAULT_MODEL)
         self.assertIs(body["store"], False)
         self.assertGreater(body["max_output_tokens"], 0)
         self.assertEqual(json.loads(body["input"]), {"clauses": CLAUSES})
-        self.assertNotIn(b"unit-test-key-not-real", request.data)
         self.assertNotIn("已解析的部分", body["input"])
         response_format = body["text"]["format"]
         self.assertEqual(response_format["type"], "json_schema")
@@ -141,7 +154,7 @@ class OpenAIProviderTests(unittest.TestCase):
         ]
         for error in errors:
             with self.subTest(error=type(error).__name__):
-                client = OpenAIClient("unit-test-key-not-real", opener=Mock(side_effect=error))
+                client = OpenAIClient("", opener=Mock(side_effect=error))
                 with self.assertRaises(ProviderError) as raised:
                     client.select_evidence("原因？", FACTS)
                 self.assertNotIn("private", str(raised.exception))

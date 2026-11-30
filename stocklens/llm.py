@@ -3,6 +3,8 @@
 from http.client import HTTPException
 import json
 import os
+from pathlib import Path
+from shlex import split as split_config_value
 from unicodedata import normalize
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -136,6 +138,29 @@ def _index_records(records, field):
     return indexed
 
 
+def _read_local_api_key(path):
+    key = ""
+    try:
+        with Path(path).open(encoding="utf-8-sig") as settings:
+            for number, line in enumerate(settings, 1):
+                name, separator, raw_value = line.partition("=")
+                name = name.strip().removeprefix("export ").strip()
+                if separator != "=" or name != "OPENAI_API_KEY":
+                    continue
+                try:
+                    values = split_config_value(raw_value, comments=True)
+                    if len(values) > 1:
+                        raise ValueError
+                except ValueError:
+                    raise ValueError(f".env.local 第 {number} 行的 OPENAI_API_KEY 格式无效。") from None
+                key = values[0].strip() if values else ""
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeError):
+        raise ValueError("无法读取仓库根目录的 .env.local，请检查文件权限和 UTF-8 编码。") from None
+    return key
+
+
 class OpenAIClient:
     """Return structured intent labels or references to already verified evidence."""
 
@@ -146,8 +171,11 @@ class OpenAIClient:
         self._timeout = timeout
 
     @classmethod
-    def from_environment(cls):
-        api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    def from_environment(cls, *, dotenv_path=None):
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if api_key is None and dotenv_path is not None:
+            api_key = _read_local_api_key(dotenv_path)
+        api_key = (api_key or "").strip()
         if not api_key:
             return None
         model = os.environ.get("STOCKLENS_LLM_MODEL", "").strip() or DEFAULT_MODEL

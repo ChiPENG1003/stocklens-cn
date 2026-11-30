@@ -140,7 +140,7 @@ class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
 
 application = create_application(
     snapshot_file=os.environ.get("STOCKLENS_SNAPSHOT") or None,
-    llm_provider=OpenAIClient.from_environment(),
+    llm_provider=OpenAIClient.from_environment(dotenv_path=ROOT / ".env.local"),
     llm_allowed_origin=(os.environ.get("STOCKLENS_LLM_ALLOWED_ORIGIN") or "").rstrip("/") or None,
 )
 

@@ -213,7 +213,7 @@ python3 -m stocklens.server
 | `HOST` | `127.0.0.1` | 本地服务监听地址 |
 | `PORT` | `4173` | 本地服务端口 |
 | `STOCKLENS_SNAPSHOT` | `data/snapshot.json` | 指定你持有授权的同格式快照文件。会经过同一套来源与口径校验，只对本地服务生效 |
-| `OPENAI_API_KEY` | 未设置 | 启用模型辅助，凭据由 Python 服务读取 |
+| `OPENAI_API_KEY` | 未设置 | 启用模型辅助。本地填入根目录的 `.env.local`，托管部署通过 Secrets 注入 |
 | `STOCKLENS_LLM_MODEL` | `gpt-4.1-mini` | Responses API 使用的、支持结构化输出的模型 |
 | `STOCKLENS_LLM_ALLOWED_ORIGIN` | 未设置 | 允许跨域访问模型辅助接口的单个网页来源，例如 `https://chipeng1003.github.io` |
 
@@ -225,21 +225,21 @@ STOCKLENS_SNAPSHOT=/path/to/snapshot.json python3 -m stocklens.server
 
 ### 启用服务端模型
 
-在本地终端临时输入你自己的 API 密钥并启动服务。输入不回显，密钥仅在子 shell 和服务进程的环境中使用。
+仓库根目录的 [`.env`](.env) 是空文件。把它复制为同目录的 `.env.local`，在 **`.env.local`** 里添加 `OPENAI_API_KEY=` 一行并填上自己的密钥。`.gitignore` 会排除 `.env.local` 和其他 `.env.*` 文件。
 
 ```sh
 (
-  printf 'OpenAI API key: '
-  IFS= read -r -s OPENAI_API_KEY
-  printf '\n'
-  export OPENAI_API_KEY
-  python3 -m stocklens.server
+  umask 077
+  cp -n .env .env.local
 )
+chmod 600 .env.local
 ```
+
+保存后运行或重启 `python3 -m stocklens.server`。Python 后端在启动时从仓库根目录读取 `.env.local`。请让 GitHub 上的 `.env` 始终保持空白。托管部署可通过平台的 Secrets 注入同名配置，优先使用部署平台提供的值。
 
 打开 <http://127.0.0.1:4173/>。配置密钥后，意图框会显示 **用 AI 辅助解析**。模型请求通过 Python 发送到 OpenAI Responses API，使用结构化输出。超时或返回无效内容时，工作台使用内置解析或引擎整理的证据，并提示本次回退。
 
-如需让 GitHub Pages 调用模型服务，将 Python 服务部署在 HTTPS 地址，设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，并在发布的 `index.html` 中将 `stocklens-llm-api-base` 的 `content` 填为服务基地址，例如 `https://stocklens.example.com`。两侧须使用相同数据快照，网页会把路径 `/api/workbench` 拼接到该地址。密钥通过部署环境变量注入 Python 服务。
+如需让 GitHub Pages 调用模型服务，将 Python 服务部署在 HTTPS 地址，设置 `STOCKLENS_LLM_ALLOWED_ORIGIN` 为 Pages 的准确来源，并在发布的 `index.html` 中将 `stocklens-llm-api-base` 的 `content` 填为服务基地址，例如 `https://stocklens.example.com`。两侧须使用相同数据快照，网页会把路径 `/api/workbench` 拼接到该地址。密钥存放于部署平台的 Secrets，由平台注入 Python 服务。
 
 ### 接口
 
@@ -301,7 +301,7 @@ stocklens-cn/
 
 ## 测试
 
-60 项自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，真实请求联测需要配置服务端 API 密钥。
+62 项自动化测试覆盖主链路、模型协议、回退行为、数据异常和合规边界。模型协议测试使用模拟传输，真实请求联测需要配置服务端 API 密钥。
 
 | 测试文件 | 覆盖内容 |
 | --- | --- |
